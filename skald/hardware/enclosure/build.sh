@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Régénère tout ce qui découle de skald_badge.scad :
-#   - les cinq pièces à imprimer (stl/) ;
+#   - les quatre pièces à imprimer (stl/) ;
 #   - les cotes d'assemblage de la visionneuse 3D (viewer/poses.json).
 #
 # À relancer après chaque modification du modèle :   ./build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
-for piece in tray lid core plate bail; do
+for piece in tray lid core plate; do
     echo "Pièce : $piece"
     openscad -D "part=\"$piece\"" -o "stl/skald_$piece.stl" skald_badge.scad
 done

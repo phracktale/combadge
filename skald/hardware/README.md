@@ -156,10 +156,14 @@ science-fiction sans en copier aucun. Sur la face avant :
 | Coque avant | `skald_tray.stl` | couleur au choix | face visible sur le plateau |
 | Couvercle arrière | `skald_lid.stl` | couleur au choix | face extérieure sur le plateau (déjà retourné) |
 | Contre-plaque aimantée (accroche par aimants) | `skald_plate.stl` | couleur au choix | à plat, logements des aimants vers le haut |
-| Bélière (accroche en pendentif) | `skald_bail.stl` | couleur au choix | à plat |
 | **Cœur lumineux** | `skald_core.stl` | **blanc ou translucide** | collerette sur le plateau |
 
-![Vue éclatée : coque, composants, couvercle, contre-plaque](enclosure/images/eclate.png)
+Le boîtier se ferme par **quatre vis M2 × 8** : le couvercle a quatre trous traversants
+à tête noyée, la coque quatre colonnes percées d'un avant-trou de 8,5 mm dans lequel la
+vis taille son filet. Une lèvre, sous le couvercle, le centre dans la coque. Rien ne
+s'intercale entre les deux pièces.
+
+![Vue éclatée : coque, composants, couvercle, vis, contre-plaque](enclosure/images/eclate.png)
 
 | Intérieur de la coque | Couvercle | Cœur lumineux |
 |---|---|---|
@@ -234,13 +238,13 @@ sur vos pièces :
 | `battery_l/w/t` | 37,0 / 25,5 / 10,2 | votre batterie, circuit de protection compris. **L'épaisseur fixe celle de l'insigne** |
 | `mic_l/w` | 16,7 / 14,0 | le plus grand encombrement de vos modules micro |
 
-Pour l'accroche : `magnet_d`, `plate_magnet_t`, `pin_l`, `pin_w` et `bail_ring_d`.
+Pour l'accroche : `magnet_d`, `plate_magnet_t`, `pin_l`, `pin_w` et `cord_d`.
 
 Côté style, trois réglages changent l'allure sans toucher au reste : `bulge` (le bombé
 des arêtes du haut), `tip` (la position de la pointe) et `wave_step` (l'écart entre les
 ondes gravées).
 
-Après toute modification, un seul script régénère les cinq pièces et les données de la
+Après toute modification, un seul script régénère les quatre pièces et les données de la
 visionneuse :
 
 ```bash
@@ -253,8 +257,8 @@ openscad -D 'part="fitcheck"' -o /tmp/fit.stl skald_badge.scad
 ### Voir l'insigne en 3D
 
 Le dossier [`enclosure/viewer/`](enclosure/viewer/) contient une visionneuse qui affiche
-les cinq pièces assemblées : on fait tourner le modèle, on écarte les pièces, on en
-masque, on allume le cœur.
+les quatre pièces assemblées et leurs vis : on fait tourner le modèle, on écarte les
+pièces, on en masque, on allume le cœur.
 
 ```bash
 cd skald/hardware/enclosure
@@ -317,16 +321,16 @@ Un boîtier fermé se débogue mal.
 Le même couvercle accepte trois accroches. Elles ne s'excluent pas : vous pouvez en
 préparer plusieurs et choisir le matin.
 
-![Dos de l'insigne : empreinte de l'épingle au milieu, bélière vissée à la pointe](enclosure/images/dos.png)
+![Dos de l'insigne : couvercle fermé par quatre vis, empreinte de l'épingle au milieu](enclosure/images/dos.png)
 
 | Accroche | Pour | Contre | Il faut |
 |---|---|---|---|
 | **Aimants** | rien ne perce le vêtement ; pose et retrait en une seconde ; insigne bien plaqué | glisse sur un tissu fin ou lisse ; à éviter avec un stimulateur cardiaque ; éloigner des cartes à piste magnétique | 3 aimants 12 × 2 mm (couvercle), 3 aimants 12 × 4 mm (contre-plaque), la pièce `skald_plate` |
 | **Épingle** | tient sur tout tissu, même en mouvement ; aucun aimant | perce le tissu ; l'insigne est décollé de quelques millimètres | une épingle de broche à coller de 32 mm, de la colle époxy |
-| **Cordon (pendentif)** | aucun contact avec le vêtement ; se porte sur n'importe quelle tenue | l'insigne se balance et peut se retourner : le micro capte les frottements ; il pend légèrement de travers | la pièce `skald_bail`, un cordon ou une chaîne |
+| **Cordon (pendentif)** | aucun contact avec le vêtement ; se porte sur n'importe quelle tenue | l'insigne se balance et peut se retourner : le micro capte les frottements ; il pend légèrement de travers | un cordon de 2 mm au plus |
 
-Mon conseil : **les aimants au quotidien**, la bélière en complément (elle ne gêne pas
-quand elle est montée, et sert d'assurance si l'insigne se décroche).
+Mon conseil : **les aimants au quotidien**. Le cordon peut rester en place en même
+temps : il ne dépasse nulle part, et sert d'assurance si l'insigne se décroche.
 
 ### Aimants
 
@@ -349,9 +353,15 @@ pend droit. Si votre épingle a d'autres dimensions, ajustez `pin_l` et `pin_w`.
 
 ### Cordon
 
-La bélière se glisse dans son empreinte, à la pointe, et se fixe avec la vis de la pointe
-(la même vis M2 × 8 : sa tête se loge dans la bélière). L'empreinte l'empêche de tourner.
-L'anneau laisse passer un cordon ou une chaîne jusqu'à 5 mm.
+Un trou de 2,6 mm traverse la pointe de la coque, d'un flanc à l'autre. On y passe un
+cordon fin, que l'on noue en boucle.
+
+![La pointe de la coque, vue de l'intérieur : le trou du cordon sur le flanc, la colonne de vis à côté](enclosure/images/pointe.png)
+
+- Il est **invisible de face** et ne demande aucune pièce.
+- Il ne touche **ni au couvercle ni aux vis** : le boîtier ferme exactement de la même
+  façon avec ou sans cordon, et la contre-plaque aimantée plaque à plat.
+- La pointe est **pleine** à cet endroit : le trou ne débouche pas à l'intérieur du boîtier.
 
 La pointe n'est pas à l'aplomb du centre de gravité : l'insigne pend incliné d'une
 dizaine de degrés (estimation). Si cela vous gêne, c'est un argument pour les aimants.

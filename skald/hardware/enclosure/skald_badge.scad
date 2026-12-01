@@ -1,13 +1,13 @@
 // Skald — boîtier insigne imprimable, format « insigne en pointe » (OpenSCAD)
 //
-// Cinq pièces, toutes imprimables sans support :
+// Quatre pièces, toutes imprimables sans support :
 //   tray  : la coque avant (face visible posée sur le plateau)
 //   lid   : le couvercle arrière, vissé ; il accepte les trois modes d'accroche
 //   core  : le cœur lumineux, à imprimer en BLANC ou en TRANSLUCIDE
 //   plate : accroche par aimants — la contre-plaque à glisser sous le vêtement
-//   bail  : accroche en pendentif — la bélière, tenue par la vis de la pointe
-// (L'accroche par épingle n'a pas de pièce à imprimer : une épingle de broche
-//  du commerce se colle dans l'empreinte du couvercle.)
+// (Les deux autres accroches n'ont pas de pièce à imprimer : une épingle de
+//  broche du commerce se colle dans l'empreinte du couvercle, et un cordon
+//  passe dans le trou qui traverse la pointe de la coque.)
 //
 // Générer une pièce :   openscad -D 'part="tray"' -o tray.stl skald_badge.scad
 // Vues de contrôle :    part = "assembly" (éclaté), "back" (dos monté) ou "fitcheck" (collisions)
@@ -32,7 +32,7 @@
 //        │(USB ↓)│ │       │
 //        └───────┴─┴───────┘
 
-part = "assembly";  // "tray", "lid", "core", "plate", "bail", "assembly", "fitcheck"
+part = "assembly";  // "tray", "lid", "core", "plate", "assembly", "back", "fitcheck"
 
 // ---------------------------------------------------------------------------
 // Composants — À VÉRIFIER AU PIED À COULISSE sur vos propres pièces
@@ -168,12 +168,11 @@ magnet_pos = [[xiao_cx, xiao_cy], [bat_cx, bat_cy], [27, top_y0 + 16.7]];
 pin_pos = [in_l / 2, top_y0 + 5.2];
 pin_recess = 0.6;
 
-// Bélière : une patte tenue par la vis de la pointe, terminée par un anneau.
-bail_t = 2;             // épaisseur de la bélière
-bail_w = 7;             // largeur de la patte
-bail_reach = 15;        // distance entre la vis et le centre de l'anneau
-bail_ring_d = 5;        // passage du cordon
-bail_recess = 0.8;      // la patte s'encastre dans le couvercle : elle ne peut pas tourner
+// Cordon : un trou traverse la pointe de part en part, d'un flanc à l'autre.
+// Il est invisible de face, ne touche ni au couvercle ni aux vis, et la
+// pointe est pleine à cet endroit : il ne débouche pas dans le boîtier.
+cord_d = 2.6;           // diamètre du trou (cordon jusqu'à 2 mm)
+cord_pos = [core_pos[0] + 3, top_y0 + 39.7];   // un peu sous le sommet de la pointe
 
 // ---------------------------------------------------------------------------
 // Outils
@@ -286,6 +285,11 @@ module tray_inner_features() {
 
         // --- Colonnes de vis ---
         for (i = [0 : len(boss_pos) - 1]) boss(i, boss_d, in_h + sink);
+
+        // --- Pointe pleine ---
+        // Elle s'arrête juste sous la lèvre du couvercle. C'est dans ce bloc
+        // qu'est percé le trou du cordon.
+        translate([cord_pos[0] - 20, cord_pos[1] - 4, 0]) cube([40, 20, in_h - lip_h - 0.2 + sink]);
     }
 }
 
@@ -311,6 +315,9 @@ module tray_cutouts() {
     // Avant-trous des vis.
     for (p = boss_pos)
         translate([p[0], p[1], z_top - 8.5]) cylinder(d = screw_pilot_d, h = 9);
+
+    // Trou du cordon, à travers la pointe, d'un flanc à l'autre.
+    translate([cord_pos[0] - 20, cord_pos[1], z_top / 2]) rotate([0, 90, 0]) cylinder(d = cord_d, h = 40);
 
     // Fente du levier de l'interrupteur, dans la paroi gauche.
     translate([-wall - 1, switch_y - 2.3, face + switch_h / 2 - 1.1]) cube([wall + 2, 4.6, 2.2]);
@@ -429,36 +436,6 @@ module lid() {
         // Empreinte de l'épingle de broche, au dos.
         translate([pin_pos[0], pin_pos[1], z_top + lid_t - pin_recess])
             linear_extrude(pin_recess + 1) square([pin_l + 2, pin_w + 1.5], center = true);
-
-        // Empreinte de la patte de la bélière, au dos, autour de la vis de la pointe.
-        translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess])
-            linear_extrude(bail_recess + 1) offset(0.2) bail_tab();
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Bélière (accroche en pendentif) — dessinée à plat, vis à l'origine
-// ---------------------------------------------------------------------------
-
-// La patte : de la vis jusqu'à l'anneau.
-module bail_tab() {
-    hull() {
-        circle(d = bail_w);
-        translate([0, bail_reach - bail_ring_d / 2 - 1]) circle(d = bail_w);
-    }
-}
-
-module bail() {
-    difference() {
-        linear_extrude(bail_t) union() {
-            bail_tab();
-            translate([0, bail_reach]) circle(d = bail_ring_d + 4.5);
-        }
-        // Passage du cordon.
-        translate([0, bail_reach, -1]) cylinder(d = bail_ring_d, h = bail_t + 2);
-        // Passage de la vis et logement de sa tête.
-        translate([0, 0, -1]) cylinder(d = screw_clear_d, h = bail_t + 2);
-        translate([0, 0, bail_t - 1]) cylinder(d = screw_head_d, h = 2);
     }
 }
 
@@ -513,6 +490,14 @@ module components() {
     for (p = magnet_pos) translate([p[0], p[1], z_top]) cylinder(d = magnet_d, h = magnet_t);
 }
 
+// Les quatre vis M2 × 8, têtes noyées dans le couvercle (pour les vues seulement).
+module screws() {
+    for (p = boss_pos) translate([p[0], p[1], z_top + lid_t - 1.4]) {
+        cylinder(d = 3.8, h = 1.3);
+        translate([0, 0, -6.7]) cylinder(d = 2, h = 6.8);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Sorties
 // ---------------------------------------------------------------------------
@@ -526,31 +511,32 @@ if (part == "tray") {
     plate();
 } else if (part == "core") {
     core();
-} else if (part == "bail") {
-    bail();
 } else if (part == "back") {
-    // Vue du dos, couvercle en place et bélière montée.
+    // Vue du dos, couvercle vissé.
     color("SteelBlue") tray();
     color("LightSteelBlue") lid();
-    color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess]) bail();
+    color("Silver") screws();
 } else if (part == "poses") {
     // Cotes d'assemblage dont la visionneuse 3D a besoin. build.sh les
     // récupère et les range dans viewer/poses.json.
     echo(closed_z = z_top + lid_t,
          core = [core_pos[0], core_pos[1], face - core_recess],
-         bail = [boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess],
+         screws = boss_pos,
+         screw_head_z = z_top + lid_t - 1.4,
          plate_t = plate_t);
 } else if (part == "fitcheck") {
-    // Doit être vide : aucun composant ne traverse la matière du boîtier.
+    // Doit être vide : aucun composant ne traverse la matière du boîtier,
+    // et le couvercle ne mord pas dans la coque.
     intersection() {
         components();
         union() { tray(); lid(); }
     }
+    intersection() { tray(); lid(); }
 } else {
     // Vue éclatée, face avant vers le bas.
     color("SteelBlue") tray();
     color("Orange", 0.9) components();
     color("LightSteelBlue") translate([0, 0, 16]) lid();
-    color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess + 22]) bail();
+    color("Silver") translate([0, 0, 24]) screws();
     color("SlateGray") translate([0, 0, 34]) plate_worn();
 }

@@ -114,7 +114,7 @@
 <main class="page">
   <header class="group">
     <h1>Insigne Skald en 3D</h1>
-    <p class="lead">Les cinq pièces imprimables de l'insigne, telles qu'elles s'assemblent. Faites tourner le modèle, écartez les pièces, allumez le cœur.</p>
+    <p class="lead">Les quatre pièces imprimables de l'insigne et ses vis, telles qu'elles s'assemblent. Faites tourner le modèle, écartez les pièces, allumez le cœur.</p>
   </header>
 
   <div class="workbench">
@@ -140,14 +140,15 @@
         <label class="part"><input type="checkbox" id="show-tray" checked><span class="swatch" id="swatch-tray"></span>Coque avant</label>
         <label class="part"><input type="checkbox" id="show-core" checked><span class="swatch" id="swatch-core"></span>Cœur lumineux</label>
         <label class="part"><input type="checkbox" id="show-lid" checked><span class="swatch" id="swatch-lid"></span>Couvercle</label>
-        <label class="part"><input type="checkbox" id="show-bail" checked><span class="swatch" id="swatch-bail"></span>Bélière (cordon)</label>
-        <label class="part"><input type="checkbox" id="show-plate" checked><span class="swatch" id="swatch-plate"></span>Contre-plaque (aimants)</label>
+        <label class="part"><input type="checkbox" id="show-screws" checked><span class="swatch" id="swatch-screws"></span>Quatre vis M2 × 8</label>
+        <label class="part"><input type="checkbox" id="show-plate"><span class="swatch" id="swatch-plate"></span>Contre-plaque aimantée</label>
       </fieldset>
+      <p class="hint">La contre-plaque ne fait pas partie du boîtier : elle se glisse sous le vêtement et recouvre le dos. Masquée, elle laisse voir le couvercle vissé.</p>
 
       <div class="group">
         <label class="range-label" for="explode">Écartement des pièces <output id="explode-value" for="explode">0 mm</output></label>
         <input type="range" id="explode" min="0" max="40" step="1" value="0">
-        <p class="hint">À 0 mm, l'insigne est assemblé. La contre-plaque reste à 1,5 mm : c'est l'épaisseur du tissu.</p>
+        <p class="hint">À 0 mm, l'insigne est fermé : le couvercle repose sur la coque, les têtes de vis sont noyées. La contre-plaque reste à 1,5 mm : c'est l'épaisseur du tissu.</p>
       </div>
 
       <div class="group">
@@ -167,7 +168,6 @@
         <tr><th scope="row">Coque avant</th><td><code>skald_tray.stl</code></td><td>couleur au choix</td><td class="num" id="size-tray">…</td></tr>
         <tr><th scope="row">Cœur lumineux</th><td><code>skald_core.stl</code></td><td>blanc ou translucide</td><td class="num" id="size-core">…</td></tr>
         <tr><th scope="row">Couvercle</th><td><code>skald_lid.stl</code></td><td>couleur au choix</td><td class="num" id="size-lid">…</td></tr>
-        <tr><th scope="row">Bélière</th><td><code>skald_bail.stl</code></td><td>couleur au choix</td><td class="num" id="size-bail">…</td></tr>
         <tr><th scope="row">Contre-plaque</th><td><code>skald_plate.stl</code></td><td>couleur au choix</td><td class="num" id="size-plate">…</td></tr>
       </tbody>
     </table>
@@ -200,8 +200,8 @@
     { id: 'tray',  color: 0x31527d, spread: 0 },
     { id: 'core',  color: 0xf4f1e8, spread: 0.45 },
     { id: 'lid',   color: 0x6d86a8, spread: 1 },
-    { id: 'bail',  color: 0xc79a1e, spread: 1.25 },
-    { id: 'plate', color: 0x8b919b, spread: 1.7 }
+    { id: 'screws', color: 0xb4bac4, spread: 1.4 },
+    { id: 'plate',  color: 0x8b919b, spread: 1.9 }
   ];
 
   // Où poser une pièce, et comment la tourner, pour passer de sa position
@@ -212,8 +212,6 @@
         return { position: poses.core, rotation: [0, 0, 0] };
       case 'lid':    // imprimé retourné : on le remet à l'endroit
         return { position: [0, 0, poses.closed_z], rotation: [Math.PI, 0, 0] };
-      case 'bail':   // sur la vis de la pointe
-        return { position: poses.bail, rotation: [0, 0, 0] };
       case 'plate':  // portée retournée, derrière le tissu
         return { position: [0, 0, poses.closed_z + FABRIC + poses.plate_t], rotation: [0, Math.PI, 0] };
       default:       // la coque sert de repère
@@ -310,7 +308,32 @@
     });
   }
 
+  // Les vis ne sont pas des pièces imprimées : on les dessine ici, à
+  // l'emplacement des colonnes, têtes noyées dans le couvercle.
+  function buildScrews(part, poses) {
+    var material = new THREE.MeshStandardMaterial({ color: part.color, roughness: 0.35, metalness: 0.6 });
+    var head = new THREE.CylinderGeometry(1.9, 1.9, 1.3, 24);
+    var shank = new THREE.CylinderGeometry(1, 1, 6.7, 16);
+    head.rotateX(Math.PI / 2);    // un cylindre three.js est debout sur Y : on le couche sur Z
+    shank.rotateX(Math.PI / 2);
+    var group = new THREE.Group();
+    poses.screws.forEach(function (xy) {
+      var headMesh = new THREE.Mesh(head, material);
+      headMesh.position.set(xy[0], xy[1], poses.screw_head_z + 0.65);
+      var shankMesh = new THREE.Mesh(shank, material);
+      shankMesh.position.set(xy[0], xy[1], poses.screw_head_z - 3.35);
+      group.add(headMesh, shankMesh);
+    });
+    restPositions[part.id] = [0, 0, 0];
+    meshes[part.id] = group;
+    model.add(group);
+  }
+
   function loadPart(part, poses) {
+    if (part.id === 'screws') {
+      buildScrews(part, poses);
+      return Promise.resolve();
+    }
     return fetchOrFail('../stl/skald_' + part.id + '.stl')
       .then(function (response) { return response.arrayBuffer(); })
       .then(function (buffer) {
@@ -343,8 +366,10 @@
 
   PARTS.forEach(function (part) {
     document.getElementById('swatch-' + part.id).style.background = '#' + part.color.toString(16).padStart(6, '0');
-    document.getElementById('show-' + part.id).addEventListener('change', function (event) {
-      if (meshes[part.id]) meshes[part.id].visible = event.target.checked;
+    var checkbox = document.getElementById('show-' + part.id);
+    part.checkbox = checkbox;
+    checkbox.addEventListener('change', function () {
+      if (meshes[part.id]) meshes[part.id].visible = checkbox.checked;
       render();
     });
   });
@@ -397,9 +422,11 @@
     .then(function (poses) {
       return Promise.all(PARTS.map(function (part) { return loadPart(part, poses); }))
         .then(function () {
+          // Chaque pièce prend l'état de sa case à cocher.
+          PARTS.forEach(function (part) { meshes[part.id].visible = part.checkbox.checked; });
           centerModel(poses);
           layout();
-          status.textContent = 'Cinq pièces chargées.';
+          status.textContent = 'Quatre pièces et leurs vis chargées.';
         });
     })
     .catch(function () {
