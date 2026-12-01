@@ -240,14 +240,36 @@ Côté style, trois réglages changent l'allure sans toucher au reste : `bulge` 
 des arêtes du haut), `tip` (la position de la pointe) et `wave_step` (l'écart entre les
 ondes gravées).
 
+Après toute modification, un seul script régénère les cinq pièces et les données de la
+visionneuse :
+
 ```bash
 cd skald/hardware/enclosure
-for piece in tray lid core plate bail; do
-  openscad -D "part=\"$piece\"" -o stl/skald_$piece.stl skald_badge.scad
-done
+./build.sh
 # Contrôle : le résultat doit être vide (aucun composant dans la matière).
 openscad -D 'part="fitcheck"' -o /tmp/fit.stl skald_badge.scad
 ```
+
+### Voir l'insigne en 3D
+
+Le dossier [`enclosure/viewer/`](enclosure/viewer/) contient une visionneuse qui affiche
+les cinq pièces assemblées : on fait tourner le modèle, on écarte les pièces, on en
+masque, on allume le cœur.
+
+```bash
+cd skald/hardware/enclosure
+python3 -m http.server 8000
+# puis ouvrez http://localhost:8000/viewer/
+```
+
+- Elle lit directement les fichiers de `stl/` et les cotes d'assemblage de
+  `viewer/poses.json`, tous produits par `build.sh` : **elle suit le modèle sans rien
+  avoir à retoucher**.
+- Elle a besoin d'un petit serveur local, comme ci-dessus : ouverte par un double-clic,
+  le navigateur lui interdit de lire les fichiers voisins (elle l'explique à l'écran).
+- Elle fonctionne hors ligne et n'appelle aucun service tiers : la bibliothèque
+  [three.js](https://threejs.org) (licence MIT) est embarquée dans `viewer/vendor/`.
+- Tout est utilisable au clavier : des boutons orientent la vue et la font tourner.
 
 ## Montage
 

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insigne Skald en 3D</title>
+<meta name="description" content="Visionneuse 3D des pièces imprimables de l'insigne Skald.">
+<style>
+  /* Mise en page : la scène 3D à gauche, les réglages à droite ; tout s'empile sur téléphone. */
+  :root {
+    --bg: #f2f4f8;
+    --surface: #ffffff;
+    --fg: #16202e;
+    --muted: #4d5c75;
+    --line: #d3dae5;
+    --accent: #1b58b5;
+    --on-record: #ffffff;
+    --stage: #e3e9f1;
+    --record: #c22626;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e131b; --surface: #171e2a; --fg: #e8edf5; --muted: #9eabc0; --line: #2b3548;
+      --accent: #86b4ff; --on-record: #0b1320; --stage: #090d13; --record: #ff7676;
+      color-scheme: dark;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .page {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  h1, h2 { font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.9rem; line-height: 1.15; }
+  h2 { font-size: 1.15rem; }
+  p { margin: 0; }
+  .lead { color: var(--muted); max-width: 65ch; }
+  [hidden] { display: none !important; }
+
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 52rem) { .workbench { grid-template-columns: minmax(0, 1fr); } }
+
+  .scene { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+  .stage {
+    background: var(--stage);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    aspect-ratio: 4 / 3;
+    max-width: 100%;
+    max-height: 78vh;
+    overflow: hidden;
+  }
+  @media (max-width: 52rem) { .stage { aspect-ratio: 1 / 1.1; } }
+  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .status { color: var(--muted); font-size: 0.9rem; min-height: 1.4em; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  button {
+    font: inherit;
+    font-weight: 500;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.5rem 0.85rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--record); border-color: var(--record); color: var(--on-record); }
+
+  .panel { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+  .group { display: flex; flex-direction: column; gap: 0.6rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+  legend { font-weight: 600; font-size: 1.15rem; padding: 0; margin-bottom: 0.4rem; }
+  .part { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; cursor: pointer; }
+  .part input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); flex: none; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+  .hint { color: var(--muted); font-size: 0.9rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 2rem; }
+  .range-label { display: flex; justify-content: space-between; gap: 1rem; font-weight: 500; }
+  output { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.95rem; }
+  caption { text-align: left; font-weight: 600; font-size: 1.15rem; padding-bottom: 0.6rem; }
+  th, td { text-align: left; padding: 0.55rem 0.75rem 0.55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { color: var(--muted); font-weight: 500; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="group">
+    <h1>Insigne Skald en 3D</h1>
+    <p class="lead">Les cinq pièces imprimables de l'insigne, telles qu'elles s'assemblent. Faites tourner le modèle, écartez les pièces, allumez le cœur.</p>
+  </header>
+
+  <div class="workbench">
+    <section class="scene" aria-labelledby="titre-scene">
+      <h2 id="titre-scene" hidden>Vue 3D</h2>
+      <div class="stage" id="stage">
+        <canvas id="canvas" role="img" aria-label="Vue 3D de l'insigne Skald : une silhouette en pointe, un cœur rond à turbine entouré d'ondes gravées, les ouïes du micro à côté. Les boutons sous la vue permettent de la faire tourner sans souris."></canvas>
+      </div>
+      <p class="status" id="status" role="status">Chargement des pièces…</p>
+      <div class="toolbar" role="group" aria-label="Orientation de la vue">
+        <button type="button" id="view-front">Face</button>
+        <button type="button" id="view-back">Dos</button>
+        <button type="button" id="view-side">Trois quarts</button>
+        <button type="button" id="turn-left" aria-label="Tourner vers la gauche">← Tourner</button>
+        <button type="button" id="turn-right" aria-label="Tourner vers la droite">Tourner →</button>
+      </div>
+      <p class="hint">Souris : glisser pour tourner, molette pour zoomer, clic droit pour déplacer. Écran tactile : un doigt pour tourner, deux pour zoomer et déplacer.</p>
+    </section>
+
+    <aside class="panel" aria-label="Réglages de la vue">
+      <fieldset>
+        <legend>Pièces affichées</legend>
+        <label class="part"><input type="checkbox" id="show-tray" checked><span class="swatch" id="swatch-tray"></span>Coque avant</label>
+        <label class="part"><input type="checkbox" id="show-core" checked><span class="swatch" id="swatch-core"></span>Cœur lumineux</label>
+        <label class="part"><input type="checkbox" id="show-lid" checked><span class="swatch" id="swatch-lid"></span>Couvercle</label>
+        <label class="part"><input type="checkbox" id="show-bail" checked><span class="swatch" id="swatch-bail"></span>Bélière (cordon)</label>
+        <label class="part"><input type="checkbox" id="show-plate" checked><span class="swatch" id="swatch-plate"></span>Contre-plaque (aimants)</label>
+      </fieldset>
+
+      <div class="group">
+        <label class="range-label" for="explode">Écartement des pièces <output id="explode-value" for="explode">0 mm</output></label>
+        <input type="range" id="explode" min="0" max="40" step="1" value="0">
+        <p class="hint">À 0 mm, l'insigne est assemblé. La contre-plaque reste à 1,5 mm : c'est l'épaisseur du tissu.</p>
+      </div>
+
+      <div class="group">
+        <button type="button" id="glow" aria-pressed="false">Allumer le cœur</button>
+        <p class="hint">Rouge fixe : c'est ce que l'on voit pendant un enregistrement.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="table-wrap" aria-label="Liste des pièces">
+    <table>
+      <caption>Les pièces à imprimer</caption>
+      <thead>
+        <tr><th scope="col">Pièce</th><th scope="col">Fichier</th><th scope="col">Matière</th><th scope="col">Encombrement (mm)</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Coque avant</th><td><code>skald_tray.stl</code></td><td>couleur au choix</td><td class="num" id="size-tray">…</td></tr>
+        <tr><th scope="row">Cœur lumineux</th><td><code>skald_core.stl</code></td><td>blanc ou translucide</td><td class="num" id="size-core">…</td></tr>
+        <tr><th scope="row">Couvercle</th><td><code>skald_lid.stl</code></td><td>couleur au choix</td><td class="num" id="size-lid">…</td></tr>
+        <tr><th scope="row">Bélière</th><td><code>skald_bail.stl</code></td><td>couleur au choix</td><td class="num" id="size-bail">…</td></tr>
+        <tr><th scope="row">Contre-plaque</th><td><code>skald_plate.stl</code></td><td>couleur au choix</td><td class="num" id="size-plate">…</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script>
+// Visionneuse 3D de l'insigne Skald.
+//
+// Elle lit directement les pièces de ../stl/ et les cotes d'assemblage de
+// poses.json : après un ./build.sh, elle montre le boîtier à jour, sans rien
+// avoir à modifier ici.
+(function () {
+  'use strict';
+
+  var status = document.getElementById('status');
+  if (!window.THREE || !THREE.OrbitControls || !THREE.STLLoader) {
+    status.textContent = "La bibliothèque 3D n'a pas pu se charger (dossier vendor/ incomplet ?).";
+    return;
+  }
+
+  var FABRIC = 1.5;  // épaisseur du tissu entre le couvercle et la contre-plaque (mm)
+
+  // Chaque pièce : sa couleur, et de combien elle recule quand on écarte les
+  // pièces (en proportion du curseur). Sa pose vient de poses.json (voir poseOf).
+  var PARTS = [
+    { id: 'tray',  color: 0x31527d, spread: 0 },
+    { id: 'core',  color: 0xf4f1e8, spread: 0.45 },
+    { id: 'lid',   color: 0x6d86a8, spread: 1 },
+    { id: 'bail',  color: 0xc79a1e, spread: 1.25 },
+    { id: 'plate', color: 0x8b919b, spread: 1.7 }
+  ];
+
+  // Où poser une pièce, et comment la tourner, pour passer de sa position
+  // d'impression à sa place dans l'insigne assemblé.
+  function poseOf(id, poses) {
+    switch (id) {
+      case 'core':   // posé dans son logement, collerette contre la face avant
+        return { position: poses.core, rotation: [0, 0, 0] };
+      case 'lid':    // imprimé retourné : on le remet à l'endroit
+        return { position: [0, 0, poses.closed_z], rotation: [Math.PI, 0, 0] };
+      case 'bail':   // sur la vis de la pointe
+        return { position: poses.bail, rotation: [0, 0, 0] };
+      case 'plate':  // portée retournée, derrière le tissu
+        return { position: [0, 0, poses.closed_z + FABRIC + poses.plate_t], rotation: [0, Math.PI, 0] };
+      default:       // la coque sert de repère
+        return { position: [0, 0, 0], rotation: [0, 0, 0] };
+    }
+  }
+
+  var canvas = document.getElementById('canvas');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(32, 4 / 3, 1, 2000);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x5b6470, 0.7));
+  var keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+  camera.add(keyLight);                  // la lumière suit la caméra : la face regardée est toujours éclairée,
+  keyLight.position.set(-170, 220, 0);   // de biais, pour faire ressortir les gravures
+  scene.add(camera);
+
+  // Le modèle sera centré sur l'origine ; sa face avant regarde vers -Z.
+  var model = new THREE.Group();
+  scene.add(model);
+
+  // Lueur rouge du cœur, juste devant la face avant.
+  var glowLight = new THREE.PointLight(0xff2a1a, 0, 60, 2);
+  model.add(glowLight);
+
+  var controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = false;
+  controls.minDistance = 60;
+  controls.maxDistance = 600;
+  controls.addEventListener('change', render);
+
+  var meshes = {};
+  var restPositions = {};
+  var explode = 0;
+
+  function render() { renderer.render(scene, camera); }
+
+  function applyTheme() {
+    var color = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim();
+    renderer.setClearColor(new THREE.Color(color || '#e3e9f1'));
+    render();
+  }
+
+  function resize() {
+    var width = stage.clientWidth;
+    var height = stage.clientHeight;
+    if (width === 0 || height === 0) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    render();
+  }
+
+  function setView(x, y, z) {
+    camera.position.set(x, y, z);
+    controls.target.set(0, 0, 0);
+    controls.update();
+    render();
+  }
+
+  // Fait tourner la caméra autour de l'axe vertical.
+  function turn(angle) {
+    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+    controls.update();
+    render();
+  }
+
+  function layout() {
+    PARTS.forEach(function (part) {
+      var mesh = meshes[part.id];
+      if (!mesh) return;
+      var rest = restPositions[part.id];
+      mesh.position.set(rest[0], rest[1], rest[2] + explode * part.spread);
+    });
+    render();
+  }
+
+  function formatSize(box) {
+    var size = new THREE.Vector3();
+    box.getSize(size);
+    return [size.x, size.y, size.z].map(function (value) {
+      return value.toFixed(1).replace('.', ',');
+    }).join(' × ');
+  }
+
+  function fetchOrFail(url) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error(url);
+      return response;
+    });
+  }
+
+  function loadPart(part, poses) {
+    return fetchOrFail('../stl/skald_' + part.id + '.stl')
+      .then(function (response) { return response.arrayBuffer(); })
+      .then(function (buffer) {
+        var geometry = new THREE.STLLoader().parse(buffer);
+        geometry.computeBoundingBox();
+        document.getElementById('size-' + part.id).textContent = formatSize(geometry.boundingBox);
+
+        // Facettes planes : l'éclairage est calculé à l'affichage, pour chaque
+        // triangle, sans dépendre des normales du fichier.
+        var material = new THREE.MeshStandardMaterial({ color: part.color, roughness: 0.62, metalness: 0.05, flatShading: true });
+        var mesh = new THREE.Mesh(geometry, material);
+        var pose = poseOf(part.id, poses);
+        mesh.rotation.set(pose.rotation[0], pose.rotation[1], pose.rotation[2]);
+        restPositions[part.id] = pose.position;
+        meshes[part.id] = mesh;
+        model.add(mesh);
+      });
+  }
+
+  // Centre le modèle : le milieu de la coque en largeur et en hauteur,
+  // le milieu de l'insigne fermé en épaisseur.
+  function centerModel(poses) {
+    var center = new THREE.Vector3();
+    meshes.tray.geometry.boundingBox.getCenter(center);
+    model.position.set(-center.x, -center.y, -poses.closed_z / 2);
+    glowLight.position.set(poses.core[0], poses.core[1], -4);
+  }
+
+  // --- Réglages ---------------------------------------------------------------
+
+  PARTS.forEach(function (part) {
+    document.getElementById('swatch-' + part.id).style.background = '#' + part.color.toString(16).padStart(6, '0');
+    document.getElementById('show-' + part.id).addEventListener('change', function (event) {
+      if (meshes[part.id]) meshes[part.id].visible = event.target.checked;
+      render();
+    });
+  });
+
+  var slider = document.getElementById('explode');
+  var sliderValue = document.getElementById('explode-value');
+  slider.addEventListener('input', function () {
+    explode = Number(slider.value);
+    sliderValue.textContent = explode + ' mm';
+    layout();
+  });
+
+  var glowButton = document.getElementById('glow');
+  glowButton.addEventListener('click', function () {
+    var on = glowButton.getAttribute('aria-pressed') !== 'true';
+    glowButton.setAttribute('aria-pressed', String(on));
+    glowButton.textContent = on ? 'Éteindre le cœur' : 'Allumer le cœur';
+    glowLight.intensity = on ? 3 : 0;
+    if (meshes.core) {
+      // Allumé, le cœur blanc devient franchement rouge.
+      meshes.core.material.color.setHex(on ? 0xff2a14 : 0xf4f1e8);
+      meshes.core.material.emissive.setHex(on ? 0xe01200 : 0x000000);
+      meshes.core.material.emissiveIntensity = on ? 1 : 0;
+    }
+    render();
+  });
+
+  document.getElementById('view-front').addEventListener('click', function () { setView(0, 0, -205); });
+  document.getElementById('view-back').addEventListener('click', function () { setView(0, 0, 205); });
+  document.getElementById('view-side').addEventListener('click', function () { setView(-115, 45, -165); });
+  document.getElementById('turn-left').addEventListener('click', function () { turn(-Math.PI / 8); });
+  document.getElementById('turn-right').addEventListener('click', function () { turn(Math.PI / 8); });
+
+  // --- Démarrage --------------------------------------------------------------
+
+  new ResizeObserver(resize).observe(stage);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+  applyTheme();
+  resize();
+  setView(-115, 45, -165);
+
+  if (location.protocol === 'file:') {
+    status.textContent = "Cette page doit être ouverte par un petit serveur local : lancez « python3 -m http.server 8000 » dans le dossier enclosure/, puis ouvrez http://localhost:8000/viewer/";
+    return;
+  }
+
+  fetchOrFail('poses.json')
+    .then(function (response) { return response.json(); })
+    .then(function (poses) {
+      return Promise.all(PARTS.map(function (part) { return loadPart(part, poses); }))
+        .then(function () {
+          centerModel(poses);
+          layout();
+          status.textContent = 'Cinq pièces chargées.';
+        });
+    })
+    .catch(function () {
+      status.textContent = "Une pièce n'a pas pu être chargée. Lancez ./build.sh dans le dossier enclosure/, puis rechargez la page.";
+      render();
+    });
+})();
+</script>
+</body>
+</html>

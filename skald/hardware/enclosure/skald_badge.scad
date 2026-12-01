@@ -533,6 +533,13 @@ if (part == "tray") {
     color("SteelBlue") tray();
     color("LightSteelBlue") lid();
     color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess]) bail();
+} else if (part == "poses") {
+    // Cotes d'assemblage dont la visionneuse 3D a besoin. build.sh les
+    // récupère et les range dans viewer/poses.json.
+    echo(closed_z = z_top + lid_t,
+         core = [core_pos[0], core_pos[1], face - core_recess],
+         bail = [boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess],
+         plate_t = plate_t);
 } else if (part == "fitcheck") {
     // Doit être vide : aucun composant ne traverse la matière du boîtier.
     intersection() {
