@@ -26,7 +26,10 @@ l'insigne vers le serveur en Wi-Fi. Le contrat Bluetooth est décrit dans
   Flutter).
 - Rien n'est enregistré sur le téléphone : ni le mot de passe du Wi-Fi, ni le
   jeton, ni l'adresse du serveur.
-- Aucune télémétrie, aucun service tiers.
+- L'app installée n'envoie rien à personne : ni télémétrie, ni service tiers. Elle ne
+  demande même pas l'accès à Internet. (La **compilation** Android, elle, envoie un
+  signal à l'éditeur du greffon Bluetooth : voir
+  [Dépendance Bluetooth](#dépendance-bluetooth--une-licence-à-connaître).)
 
 ## Prérequis
 
@@ -130,20 +133,58 @@ Choix de conception :
 Reste à vérifier à la main sur de vrais téléphones : le parcours complet avec
 TalkBack et VoiceOver.
 
-## Dépendance Bluetooth : pourquoi une version figée
+## Dépendance Bluetooth : une licence à connaître
 
-`flutter_blue_plus` est figé en **1.36.8**, dernière version sous licence BSD.
-À partir de la 2.0.0, le greffon :
+L'app utilise `flutter_blue_plus` en version 2 (2.3.16 au moment de la mise à jour),
+la branche maintenue du greffon. Deux conséquences, à connaître avant de compiler et
+surtout avant de distribuer l'app.
 
-- passe sous une licence propre, non libre, payante pour tout usage
-  commercial ;
-- envoie à son éditeur, à chaque compilation Android, le nom et la version de
-  l'application.
+### Le greffon n'est pas un logiciel libre
 
-Cela contredit les principes du projet (logiciel libre, aucune télémétrie).
-Rester en 1.36.8 a un prix : cette branche ne reçoit plus de correctifs. Tout
-le Bluetooth étant isolé dans `lib/ble_skald_device.dart`, changer de greffon
-ne touche que ce fichier.
+Depuis sa version 2, il est publié sous la « FlutterBluePlus License » :
+
+| Usage | Condition |
+|---|---|
+| Personnel, association déclarée, établissement d'enseignement | gratuit |
+| Par ou pour une structure à but lucratif, **développement et essais compris** | licence commerciale payante, à acheter auprès de l'éditeur du greffon |
+
+Le code de Skald reste sous licence MIT, mais **cette licence ne couvre pas le greffon** :
+quiconque compile l'app doit respecter celle du greffon pour son propre usage.
+
+Le régime est déclaré dans le code, en tête de `lib/ble_skald_device.dart` :
+
+```dart
+const _fbpLicense = License.nonprofit;
+```
+
+Il est réglé sur l'usage non lucratif. Si l'app est utilisée dans un cadre
+professionnel, achetez la licence puis remplacez cette valeur par `License.commercial`.
+En cas de doute sur votre situation, lisez le texte complet de la licence (fichier
+`LICENSE` du greffon) : ce README n'est pas un avis juridique.
+
+### Un signal est envoyé à l'éditeur à chaque compilation Android
+
+Le script de compilation du greffon (`license_ping.gradle`) envoie à son éditeur, à
+chaque compilation Android : l'identifiant de l'application (`org.combadge.skald`),
+son nom, sa version, la version du greffon et la date du jour.
+
+- Cela concerne **la machine qui compile**, pas le téléphone : je n'ai trouvé aucun
+  envoi de ce genre dans le code du greffon exécuté par l'app. Les données de
+  l'utilisateur et de l'insigne ne sont pas concernées.
+- La compilation aboutit même si l'envoi échoue (machine hors ligne, par exemple).
+- Je n'ai pas trouvé d'équivalent dans la partie iOS du greffon.
+
+Le principe « aucune télémétrie » de la plateforme reste donc vrai pour l'app
+installée, mais plus tout à fait pour qui la compile.
+
+### L'alternative écartée
+
+La version 1.36.8 est la dernière sous licence BSD, sans signal à la compilation.
+L'app l'a utilisée dans un premier temps ; elle a été abandonnée parce que cette
+branche ne reçoit plus de correctifs. Tout le Bluetooth étant isolé dans
+`lib/ble_skald_device.dart`, changer de greffon ne touche que ce fichier : pour
+revenir en arrière, remettez `flutter_blue_plus: 1.36.8` dans `pubspec.yaml` et
+retirez l'argument `license:` de l'appel à `connect`.
 
 ## Limites connues
 

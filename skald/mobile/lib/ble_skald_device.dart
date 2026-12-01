@@ -13,6 +13,17 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'protocol.dart';
 import 'skald_device.dart';
 
+/// Régime de licence déclaré au greffon `flutter_blue_plus` (obligatoire depuis
+/// sa version 2).
+///
+/// - [License.nonprofit] : usage personnel, association, enseignement. Gratuit.
+/// - [License.commercial] : tout usage par ou pour une structure à but lucratif,
+///   développement et essais compris. Licence payante, à acheter auprès de
+///   l'éditeur du greffon avant de changer cette ligne.
+///
+/// Voir la section « Dépendance Bluetooth » du README.
+const _fbpLicense = License.nonprofit;
+
 class BleSkaldBluetooth implements SkaldBluetooth {
   static const _scanDuration = Duration(seconds: 8);
 
@@ -83,7 +94,10 @@ class BleSkaldBluetooth implements SkaldBluetooth {
   Future<SkaldDevice> connect(FoundBadge badge) async {
     final device = BluetoothDevice.fromId(badge.id);
     try {
-      await device.connect(timeout: const Duration(seconds: 15));
+      await device.connect(
+        license: _fbpLicense,
+        timeout: const Duration(seconds: 15),
+      );
       final services = await device.discoverServices();
       final characteristics = [
         for (final service in services)
@@ -193,7 +207,7 @@ SkaldException _translate(Exception error) {
   }
   if (error is PlatformException) {
     // Le greffon ne fournit pas de code pour ces refus : on reconnaît son
-    // message (version du greffon figée dans pubspec.yaml).
+    // message. À revérifier à chaque montée de version du greffon.
     final message = error.message ?? '';
     if (message.contains('Permission')) {
       return const SkaldException(SkaldError.permissionDenied);

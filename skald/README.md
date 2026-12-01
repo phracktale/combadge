@@ -184,6 +184,14 @@ citait Celery.
 - **Mise à jour du firmware sans fil.**
 - **Circuit imprimé dédié** : le câblage est fil à fil.
 
+## Licences
+
+Tout le code de Skald est sous licence MIT. Une dépendance fait exception : le greffon
+Bluetooth de l'app mobile, `flutter_blue_plus` 2, est gratuit pour un usage personnel,
+associatif ou éducatif, mais **payant pour un usage commercial**, et il envoie un signal
+à son éditeur à chaque compilation Android. Les détails et l'alternative sont dans
+[`mobile/README.md`](mobile/README.md#dépendance-bluetooth--une-licence-à-connaître).
+
 ## Éthique
 
 Skald capte des voix. Avant d'enregistrer quelqu'un, demandez-lui. La LED rouge est
