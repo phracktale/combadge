@@ -21,7 +21,7 @@ soudures fil à fil.
 | — | Carte microSD | 1 | 8 à 32 Go, en FAT32 (c'est le format d'origine des cartes jusqu'à 32 Go). Un modèle « High Endurance » est un bon choix : l'insigne écrit en continu. 32 Go ≈ 270 heures |
 | BT1 | Batterie LiPo 3,7 V **102535**, 850 mAh | 1 | 10 × 25 × 35 mm, **avec circuit de protection** |
 | — | Cordon femelle JST PH 2,0 mm 2 broches | 1 | facultatif : garde la batterie débranchable (voir [La batterie](#la-batterie)) |
-| SW1 | Interrupteur à glissière SS12D00 | 1 | corps 8,6 × 3,7 × 3,7 mm |
+| SW1 | Interrupteur à glissière SS12D00 | 1 | corps 8,6 × 3,7 × 3,7 mm. C'est l'**interrupteur général** : sur arrêt, la batterie est débranchée et plus rien n'est alimenté |
 | D2 | LED rouge 3 mm | 1 | témoin d'enregistrement : elle éclaire le cœur |
 | D3 | LED verte 3 mm « classique » (≈ 2 V) | 1 | témoin d'état, dans le cœur elle aussi. Évitez les LED « vert pur » ou bleues (≈ 3 V), trop faibles sous 3,3 V |
 | R3, R4 | Résistance 220 Ω | 2 | LED |
@@ -33,7 +33,7 @@ soudures fil à fil.
 | Q1 | Transistor NPN 2N2222 (ou BC337) | 1 | pour le vibreur |
 | R5 | Résistance 1 kΩ | 1 | pour le vibreur |
 | D1 | Diode 1N4148 | 1 | pour le vibreur |
-| — | Aimants néodyme 10 × 2 mm | 6 | 3 dans le couvercle, 3 dans la contre-plaque |
+| — | Accroche, au choix | | voir [Porter l'insigne](#porter-linsigne) : aimants, épingle ou cordon |
 | — | Vis autotaraudeuses M2 × 8 mm, tête cylindrique | 4 | fermeture du boîtier |
 | — | Fil souple fin (AWG 28–30), gaine thermorétractable, ruban Kapton, mousse adhésive double face 1 mm | | |
 
@@ -155,14 +155,15 @@ science-fiction sans en copier aucun. Sur la face avant :
 |---|---|---|---|
 | Coque avant | `skald_tray.stl` | couleur au choix | face visible sur le plateau |
 | Couvercle arrière | `skald_lid.stl` | couleur au choix | face extérieure sur le plateau (déjà retourné) |
-| Contre-plaque aimantée | `skald_plate.stl` | couleur au choix | à plat, logements des aimants vers le haut |
+| Contre-plaque aimantée (accroche par aimants) | `skald_plate.stl` | couleur au choix | à plat, logements des aimants vers le haut |
+| Bélière (accroche en pendentif) | `skald_bail.stl` | couleur au choix | à plat |
 | **Cœur lumineux** | `skald_core.stl` | **blanc ou translucide** | collerette sur le plateau |
 
 ![Vue éclatée : coque, composants, couvercle, contre-plaque](enclosure/images/eclate.png)
 
 | Intérieur de la coque | Couvercle | Cœur lumineux |
 |---|---|---|
-| ![Intérieur de la coque : en haut le micro et la fenêtre du cœur, au milieu l'interrupteur et le vibreur, en bas le XIAO et la batterie](enclosure/images/tray_interieur.png) | ![Couvercle : lèvre de centrage, trois logements d'aimants, quatre trous de vis](enclosure/images/couvercle.png) | ![Cœur lumineux : une collerette plate surmontée d'un fourreau pour les deux LED](enclosure/images/coeur.png) |
+| ![Intérieur de la coque : en haut le micro et la fenêtre du cœur, au milieu l'interrupteur et le vibreur, en bas le XIAO et la batterie](enclosure/images/tray_interieur.png) | ![Intérieur du couvercle : lèvre de centrage, trois logements d'aimants, quatre trous de vis](enclosure/images/couvercle.png) | ![Cœur lumineux : une collerette plate surmontée d'un fourreau pour les deux LED](enclosure/images/coeur.png) |
 
 L'intérieur, vu de derrière, couvercle ôté :
 
@@ -233,13 +234,15 @@ sur vos pièces :
 | `battery_l/w/t` | 37,0 / 25,5 / 10,2 | votre batterie, circuit de protection compris. **L'épaisseur fixe celle de l'insigne** |
 | `mic_l/w` | 16,7 / 14,0 | le plus grand encombrement de vos modules micro |
 
+Pour l'accroche : `magnet_d`, `plate_magnet_t`, `pin_l`, `pin_w` et `bail_ring_d`.
+
 Côté style, trois réglages changent l'allure sans toucher au reste : `bulge` (le bombé
 des arêtes du haut), `tip` (la position de la pointe) et `wave_step` (l'écart entre les
 ondes gravées).
 
 ```bash
 cd skald/hardware/enclosure
-for piece in tray lid plate core; do
+for piece in tray lid core plate bail; do
   openscad -D "part=\"$piece\"" -o stl/skald_$piece.stl skald_badge.scad
 done
 # Contrôle : le résultat doit être vide (aucun composant dans la matière).
@@ -282,18 +285,55 @@ Un boîtier fermé se débogue mal.
     multimètre**.
 13. **Poser la batterie** debout dans son logement, fils vers le haut. Le connecteur et
     le surplus de fil se rangent dans la pointe.
-14. **Préparer le couvercle.** Collez trois aimants dans leurs logements, puis recouvrez-les
-    de Kapton : un aimant nu toucherait les soudures du XIAO. Collez un carré de mousse en
-    face du XIAO et un autre en face de la batterie : ils calent l'ensemble.
-15. **Coller les trois autres aimants dans la contre-plaque, dans le sens qui attire le
-    couvercle.** Vérifiez avant de coller.
-16. **Fermer** avec les quatre vis M2, sans forcer : elles taillent leur filet dans le plastique.
+14. **Préparer le couvercle.** Collez un carré de mousse en face du XIAO et un autre en
+    face de la batterie : ils calent l'ensemble. Installez l'accroche choisie
+    (voir [Porter l'insigne](#porter-linsigne)).
+15. **Fermer** avec les quatre vis M2, sans forcer : elles taillent leur filet dans le plastique.
 
 ## Porter l'insigne
 
-La contre-plaque se glisse sous le vêtement ; les aimants tiennent l'insigne à travers le
-tissu. Prise USB vers le bas, pointe vers le haut. L'insigne pèse une
-cinquantaine de grammes (estimation) : sur un tissu fin ou glissant, il peut pivoter.
+Le même couvercle accepte trois accroches. Elles ne s'excluent pas : vous pouvez en
+préparer plusieurs et choisir le matin.
+
+![Dos de l'insigne : empreinte de l'épingle au milieu, bélière vissée à la pointe](enclosure/images/dos.png)
+
+| Accroche | Pour | Contre | Il faut |
+|---|---|---|---|
+| **Aimants** | rien ne perce le vêtement ; pose et retrait en une seconde ; insigne bien plaqué | glisse sur un tissu fin ou lisse ; à éviter avec un stimulateur cardiaque ; éloigner des cartes à piste magnétique | 3 aimants 12 × 2 mm (couvercle), 3 aimants 12 × 4 mm (contre-plaque), la pièce `skald_plate` |
+| **Épingle** | tient sur tout tissu, même en mouvement ; aucun aimant | perce le tissu ; l'insigne est décollé de quelques millimètres | une épingle de broche à coller de 32 mm, de la colle époxy |
+| **Cordon (pendentif)** | aucun contact avec le vêtement ; se porte sur n'importe quelle tenue | l'insigne se balance et peut se retourner : le micro capte les frottements ; il pend légèrement de travers | la pièce `skald_bail`, un cordon ou une chaîne |
+
+Mon conseil : **les aimants au quotidien**, la bélière en complément (elle ne gêne pas
+quand elle est montée, et sert d'assurance si l'insigne se décroche).
+
+### Aimants
+
+Les trois aimants du couvercle se collent dans leurs logements, à l'intérieur. Recouvrez-les
+de Kapton : un aimant nu toucherait les soudures du XIAO. Les trois autres se collent dans
+la contre-plaque, **dans le sens qui attire le couvercle** : vérifiez avant de coller.
+
+L'épaisseur du couvercle limite ses aimants à 2 mm. Ceux de la contre-plaque, eux, sont
+deux fois plus épais (4 mm, ou deux aimants de 2 mm empilés) : c'est ce qui donne la
+force. Je n'ai pas mesuré la tenue réelle ; elle dépend beaucoup du tissu. Pour aller
+plus loin, `magnet_d` et `plate_magnet_t` se règlent dans le fichier `.scad`.
+
+### Épingle
+
+Une épingle de broche du commerce (barrette de 32 mm) se colle à l'époxy dans l'empreinte
+rectangulaire du dos. L'empreinte est placée au-dessus du centre de gravité : l'insigne
+pend droit. Si votre épingle a d'autres dimensions, ajustez `pin_l` et `pin_w`.
+
+### Cordon
+
+La bélière se glisse dans son empreinte, à la pointe, et se fixe avec la vis de la pointe
+(la même vis M2 × 8 : sa tête se loge dans la bélière). L'empreinte l'empêche de tourner.
+L'anneau laisse passer un cordon ou une chaîne jusqu'à 5 mm.
+
+La pointe n'est pas à l'aplomb du centre de gravité : l'insigne pend incliné d'une
+dizaine de degrés (estimation). Si cela vous gêne, c'est un argument pour les aimants.
+
+Dans tous les cas : prise USB vers le bas, pointe vers le haut. L'insigne pèse une
+cinquantaine de grammes (estimation).
 
 ## Autonomie (estimations, à mesurer)
 
@@ -311,8 +351,9 @@ reste alimentée au repos, est le poste le plus incertain.
 - **Batterie LiPo** : ne la percez pas, ne la court-circuitez pas, n'utilisez qu'un modèle
   protégé. Ne laissez pas l'insigne en charge sans surveillance tant que le montage n'a
   pas fait ses preuves. Une batterie qui gonfle se remplace.
-- **Aimants** : tenez l'insigne à distance d'un stimulateur cardiaque ou d'un défibrillateur
-  implanté. Dans ce cas, remplacez la contre-plaque par une épingle collée au couvercle.
+- **Aimants** : ils sont puissants. Tenez l'insigne à distance d'un stimulateur cardiaque
+  ou d'un défibrillateur implanté (préférez alors l'épingle ou le cordon), et ne laissez pas
+  les aimants libres à la portée d'un enfant.
 - **Consentement** : le cœur rouge doit rester visible. Ne le masquez pas, ne le peignez pas.
   Voir la section « Éthique et conformité » du README de la plateforme.
 

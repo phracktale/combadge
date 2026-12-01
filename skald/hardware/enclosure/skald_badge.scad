@@ -1,13 +1,16 @@
 // Skald — boîtier insigne imprimable, format « insigne en pointe » (OpenSCAD)
 //
-// Quatre pièces, toutes imprimables sans support :
+// Cinq pièces, toutes imprimables sans support :
 //   tray  : la coque avant (face visible posée sur le plateau)
-//   lid   : le couvercle arrière, vissé, qui porte trois aimants
-//   plate : la contre-plaque aimantée, à glisser sous le vêtement
+//   lid   : le couvercle arrière, vissé ; il accepte les trois modes d'accroche
 //   core  : le cœur lumineux, à imprimer en BLANC ou en TRANSLUCIDE
+//   plate : accroche par aimants — la contre-plaque à glisser sous le vêtement
+//   bail  : accroche en pendentif — la bélière, tenue par la vis de la pointe
+// (L'accroche par épingle n'a pas de pièce à imprimer : une épingle de broche
+//  du commerce se colle dans l'empreinte du couvercle.)
 //
 // Générer une pièce :   openscad -D 'part="tray"' -o tray.stl skald_badge.scad
-// Vues de contrôle :    part = "assembly" (éclaté) ou "fitcheck" (collisions)
+// Vues de contrôle :    part = "assembly" (éclaté), "back" (dos monté) ou "fitcheck" (collisions)
 //
 // Toutes les cotes sont en millimètres. Repère : l'insigne est vu de derrière,
 // couvercle ôté ; l'origine est l'angle intérieur en bas à gauche.
@@ -29,7 +32,7 @@
 //        │(USB ↓)│ │       │
 //        └───────┴─┴───────┘
 
-part = "assembly";  // "tray", "lid", "plate", "core", "assembly", "fitcheck"
+part = "assembly";  // "tray", "lid", "core", "plate", "bail", "assembly", "fitcheck"
 
 // ---------------------------------------------------------------------------
 // Composants — À VÉRIFIER AU PIED À COULISSE sur vos propres pièces
@@ -53,8 +56,15 @@ mic_w = 14.0;
 
 led_d = 3.0;        // LED 3 mm
 motor_d = 10;       // vibreur « pièce » 10 × 2,7 mm
-magnet_d = 10;      // aimants néodyme 10 × 2 mm
-magnet_t = 2;
+// Aimants néodyme. Ceux du couvercle sont limités à 2 mm par son épaisseur ;
+// ceux de la contre-plaque peuvent être plus épais, donc plus puissants.
+magnet_d = 12;          // diamètre commun
+magnet_t = 2;           // épaisseur des aimants du couvercle
+plate_magnet_t = 4;     // épaisseur des aimants de la contre-plaque (ou deux de 2 mm empilés)
+
+// Épingle de broche à coller (barrette de 32 mm, embase d'environ 5 mm de large).
+pin_l = 32;
+pin_w = 5;
 
 // Interrupteur à glissière SS12D00 (corps 8,6 × 3,7 × 3,7 mm).
 switch_l = 8.6;
@@ -152,6 +162,18 @@ boss_pos = [[2.6, 25.8], [in_l - 2.6, top_y0 + 3.2], [tip[0], tip[1] - 6.5],
 boss_dir = [[-1, 0], [1, 0], [0, 2.4], [0, -1]];
 
 magnet_pos = [[xiao_cx, xiao_cy], [bat_cx, bat_cy], [27, top_y0 + 16.7]];
+
+// Empreinte de l'épingle au dos du couvercle : horizontale, au-dessus du centre
+// de gravité pour que l'insigne pende droit, entre les aimants et les vis.
+pin_pos = [in_l / 2, top_y0 + 5.2];
+pin_recess = 0.6;
+
+// Bélière : une patte tenue par la vis de la pointe, terminée par un anneau.
+bail_t = 2;             // épaisseur de la bélière
+bail_w = 7;             // largeur de la patte
+bail_reach = 15;        // distance entre la vis et le centre de l'anneau
+bail_ring_d = 5;        // passage du cordon
+bail_recess = 0.8;      // la patte s'encastre dans le couvercle : elle ne peut pas tourner
 
 // ---------------------------------------------------------------------------
 // Outils
@@ -403,6 +425,40 @@ module lid() {
         // Logements des aimants, ouverts vers l'intérieur.
         for (p = magnet_pos)
             translate([p[0], p[1], z_top - eps]) cylinder(d = magnet_d + 0.3, h = magnet_t + 0.1);
+
+        // Empreinte de l'épingle de broche, au dos.
+        translate([pin_pos[0], pin_pos[1], z_top + lid_t - pin_recess])
+            linear_extrude(pin_recess + 1) square([pin_l + 2, pin_w + 1.5], center = true);
+
+        // Empreinte de la patte de la bélière, au dos, autour de la vis de la pointe.
+        translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess])
+            linear_extrude(bail_recess + 1) offset(0.2) bail_tab();
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Bélière (accroche en pendentif) — dessinée à plat, vis à l'origine
+// ---------------------------------------------------------------------------
+
+// La patte : de la vis jusqu'à l'anneau.
+module bail_tab() {
+    hull() {
+        circle(d = bail_w);
+        translate([0, bail_reach - bail_ring_d / 2 - 1]) circle(d = bail_w);
+    }
+}
+
+module bail() {
+    difference() {
+        linear_extrude(bail_t) union() {
+            bail_tab();
+            translate([0, bail_reach]) circle(d = bail_ring_d + 4.5);
+        }
+        // Passage du cordon.
+        translate([0, bail_reach, -1]) cylinder(d = bail_ring_d, h = bail_t + 2);
+        // Passage de la vis et logement de sa tête.
+        translate([0, 0, -1]) cylinder(d = screw_clear_d, h = bail_t + 2);
+        translate([0, 0, bail_t - 1]) cylinder(d = screw_head_d, h = 2);
     }
 }
 
@@ -410,13 +466,13 @@ module lid() {
 // Contre-plaque aimantée (sous le vêtement)
 // ---------------------------------------------------------------------------
 
-plate_t = 3.2;
+plate_t = plate_magnet_t + 1.2;
 
 module plate() {
     difference() {
         chamfered_slab(wall - 3, plate_t, chamfer);
         for (p = magnet_pos)
-            translate([p[0], p[1], plate_t - magnet_t - 0.1]) cylinder(d = magnet_d + 0.3, h = magnet_t + 1);
+            translate([p[0], p[1], plate_t - plate_magnet_t - 0.1]) cylinder(d = magnet_d + 0.3, h = plate_magnet_t + 1);
     }
 }
 
@@ -461,6 +517,13 @@ if (part == "tray") {
     plate();
 } else if (part == "core") {
     core();
+} else if (part == "bail") {
+    bail();
+} else if (part == "back") {
+    // Vue du dos, couvercle en place et bélière montée.
+    color("SteelBlue") tray();
+    color("LightSteelBlue") lid();
+    color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess]) bail();
 } else if (part == "fitcheck") {
     // Doit être vide : aucun composant ne traverse la matière du boîtier.
     intersection() {
@@ -472,5 +535,6 @@ if (part == "tray") {
     color("SteelBlue") tray();
     color("Orange", 0.9) components();
     color("LightSteelBlue") translate([0, 0, 16]) lid();
-    color("SlateGray") translate([0, 0, 30]) plate();
+    color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess + 22]) bail();
+    color("SlateGray") translate([0, 0, 34]) plate();
 }
