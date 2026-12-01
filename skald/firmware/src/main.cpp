@@ -164,6 +164,7 @@ void handleBluetooth(uint32_t nowMs) {
     bool statusChanged = false;
     String text;
     if (ble.takeConfig(text)) {
+        uploader.abort();  // un test en cours lit les anciens réglages : on l'arrête d'abord
         if (settings.saveLinkFromJson(text)) {
             uploader.startTest(battery.percent());  // le résultat apparaît dans « link »
             statusChanged = true;
