@@ -4,7 +4,16 @@
 
 #include <stdint.h>
 
-#define SKALD_FIRMWARE_VERSION "1.0.0"
+#define SKALD_FIRMWARE_VERSION "1.1.0"
+
+// ---------------------------------------------------------------------------
+// Quel micro ?
+// ---------------------------------------------------------------------------
+
+#define SKALD_MIC_ONBOARD 0  // le micro PDM soudé sur la carte Sense (aucun câblage)
+#define SKALD_MIC_I2S 1      // un micro I2S externe : INMP441 ou SPH0645
+
+#define SKALD_MIC SKALD_MIC_I2S
 
 // ---------------------------------------------------------------------------
 // Broches (XIAO ESP32-S3 Sense). Voir skald/hardware/README.md pour le câblage.
@@ -16,9 +25,14 @@ constexpr int kPinRecordLed = 4;     // D3 : LED ROUGE, allumée pendant toute c
 constexpr int kPinStatusLed = 5;     // D4 : LED d'état (verte)
 constexpr int kPinHaptic = 6;        // D5 : vibreur (facultatif)
 
+// Micro I2S externe (INMP441 ou SPH0645) : les trois dernières broches libres.
+constexpr int kPinI2sWordSelect = 3;  // D2 : WS (noté LRCL sur le SPH0645)
+constexpr int kPinI2sClock = 43;      // D6 : SCK (noté BCLK sur le SPH0645)
+constexpr int kPinI2sData = 44;       // D7 : SD (noté DOUT sur le SPH0645)
+
 // Déjà câblées sur la carte d'extension « Sense » — ne pas réutiliser.
-constexpr int kPinMicClock = 42;     // micro PDM : horloge
-constexpr int kPinMicData = 41;      // micro PDM : données
+constexpr int kPinMicClock = 42;     // micro PDM d'origine : horloge
+constexpr int kPinMicData = 41;      // micro PDM d'origine : données
 constexpr int kPinSdChipSelect = 21; // carte microSD (SPI sur D8, D9, D10)
 
 // ---------------------------------------------------------------------------
@@ -26,7 +40,14 @@ constexpr int kPinSdChipSelect = 21; // carte microSD (SPI sur D8, D9, D10)
 // ---------------------------------------------------------------------------
 
 constexpr uint32_t kSampleRate = 16000;  // 16 kHz mono 16 bits : le format natif de Whisper
-constexpr int kMicGain = 4;              // le micro du XIAO est discret ; 1 = pas d'amplification
+
+// Amplification appliquée au micro (1 = aucune). Une voix à 50 cm doit donner
+// un fichier nettement audible sans saturer : écoutez un essai et ajustez.
+#if SKALD_MIC == SKALD_MIC_I2S
+constexpr float kMicGain = 16;  // INMP441 et SPH0645 sortent un niveau très bas
+#else
+constexpr float kMicGain = 4;
+#endif
 
 // ---------------------------------------------------------------------------
 // Capteur tactile

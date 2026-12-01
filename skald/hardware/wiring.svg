@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14">
   <title id="t">Schéma de câblage de l'insigne Skald</title>
-  <desc id="d">Le XIAO ESP32-S3 Sense est au centre. D0 mesure la batterie par un pont de deux résistances de 220 kΩ entre BAT+ et GND. D1 va à la pastille tactile. D3 commande la LED rouge et D4 la LED verte, chacune à travers 220 Ω. D5 commande le vibreur par un transistor NPN et une résistance de 1 kΩ. La batterie rejoint les pastilles BAT+ et BAT− ; l'interrupteur est en série sur le fil positif. Le tableau du fichier README donne les mêmes liaisons sous forme de texte.</desc>
+  <desc id="d">Le XIAO ESP32-S3 Sense est au centre. D0 mesure la batterie par un pont de deux résistances de 220 kΩ entre BAT+ et GND. D1 va à la pastille tactile. D3 commande la LED rouge et D4 la LED verte, chacune à travers 220 Ω. D5 commande le vibreur par un transistor NPN et une résistance de 1 kΩ. Le micro I2S externe est relié à D2 (WS), D6 (SCK) et D7 (SD), alimenté en 3V3, sa broche L/R ou SEL à la masse. La batterie rejoint les pastilles BAT+ et BAT− ; l'interrupteur est en série sur le fil positif. Le tableau du fichier README donne les mêmes liaisons sous forme de texte.</desc>
 
   <style>
     .bg { fill: #ffffff; }
@@ -75,6 +75,14 @@
   <text class="note" x="212" y="214" text-anchor="end">Pastille tactile</text>
   <text class="note" x="212" y="232" text-anchor="end">cuivre Ø 16 mm</text>
 
+  <!-- D2 et D6 : vers le micro I2S -->
+  <path class="wire" d="M400,256 H384"/>
+  <rect class="flag" x="334" y="244" width="50" height="24" rx="4"/>
+  <text class="flagtext" x="359" y="261">WS</text>
+  <path class="wire" d="M400,408 H396"/>
+  <rect class="flag" x="352" y="396" width="44" height="24" rx="4"/>
+  <text class="flagtext" x="374" y="413">SCK</text>
+
   <!-- D3 : LED rouge -->
   <path class="wire" d="M400,294 H310"/>
   <rect class="box" x="230" y="280" width="80" height="28" rx="4"/>
@@ -132,11 +140,34 @@
   <path class="wire" d="M612,286 H622 V378 H612" stroke-width="1.5"/>
   <text class="note" x="632" y="330">réservées à la carte microSD</text>
   <text class="note" x="632" y="348">(carte Sense) : ne rien y souder</text>
-  <text class="note" x="612" y="413">libre</text>
-  <text class="note" x="800" y="80" text-anchor="middle" font-weight="600">Micro et carte microSD</text>
-  <text class="note" x="800" y="100" text-anchor="middle">sont déjà sur la carte Sense :</text>
-  <text class="note" x="800" y="120" text-anchor="middle">aucun câblage.</text>
-  <rect x="690" y="56" width="220" height="78" rx="6" fill="none" stroke="#3e4c59" stroke-dasharray="5 4"/>
+  <text class="note" x="800" y="80" text-anchor="middle" font-weight="600">La carte microSD</text>
+  <text class="note" x="800" y="100" text-anchor="middle">est sur la carte Sense : aucun câblage.</text>
+  <text class="note" x="800" y="120" text-anchor="middle">Le micro d'origine reste en place, inutilisé.</text>
+  <rect x="650" y="56" width="300" height="78" rx="6" fill="none" stroke="#3e4c59" stroke-dasharray="5 4"/>
+
+  <!-- Micro I2S externe -->
+  <text class="note" x="790" y="374" text-anchor="middle" font-weight="600">Micro I2S : INMP441 ou SPH0645</text>
+  <path class="wire" d="M600,408 H700"/>
+  <rect class="box" x="700" y="382" width="150" height="104" rx="4"/>
+  <text class="pin" x="708" y="413">SD</text>
+  <g class="pin" text-anchor="end">
+    <text x="842" y="401">VDD</text>
+    <text x="842" y="425">SCK</text>
+    <text x="842" y="449">WS</text>
+    <text x="842" y="473">GND, L/R</text>
+  </g>
+  <path class="wire" d="M850,396 H880"/>
+  <rect class="flag" x="880" y="384" width="56" height="24" rx="4"/>
+  <text class="flagtext" x="908" y="401">3V3</text>
+  <path class="wire" d="M850,420 H880"/>
+  <rect class="flag" x="880" y="408" width="56" height="24" rx="4"/>
+  <text class="flagtext" x="908" y="425">SCK</text>
+  <path class="wire" d="M850,444 H880"/>
+  <rect class="flag" x="880" y="432" width="56" height="24" rx="4"/>
+  <text class="flagtext" x="908" y="449">WS</text>
+  <path class="wire" d="M850,468 H880"/>
+  <rect class="flag" x="880" y="456" width="56" height="24" rx="4"/>
+  <text class="flagtext" x="908" y="473">GND</text>
 
   <!-- Batterie et interrupteur -->
   <path class="wire" d="M460,450 V520"/>
@@ -148,10 +179,10 @@
   <text class="label" x="460" y="539">Interrupteur</text>
   <path class="wire" d="M460,548 V598 H540"/>
   <rect class="box" x="540" y="580" width="220" height="36" rx="4"/>
-  <text class="label" x="650" y="603">Batterie LiPo 3,7 V 400 mAh</text>
+  <text class="label" x="650" y="603">Batterie LiPo 3,7 V 850 mAh</text>
   <text class="note" x="548" y="574" font-weight="600">+ (rouge)</text>
   <text class="note" x="752" y="574" text-anchor="end" font-weight="600">− (noir)</text>
-  <path class="wire" d="M540,450 V500 H790 V598 H760"/>
+  <path class="wire" d="M540,450 V510 H790 V598 H760"/>
 
-  <text class="note" x="500" y="645" text-anchor="middle">Les étiquettes de même nom (GND, 3V3, BAT+) sont reliées entre elles.</text>
+  <text class="note" x="500" y="645" text-anchor="middle">Les étiquettes de même nom (GND, 3V3, BAT+, SCK, WS) sont reliées entre elles.</text>
 </svg>

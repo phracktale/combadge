@@ -60,16 +60,4 @@ void ctrCounterAt(const uint8_t nonce[kNonceSize], uint64_t blockIndex, uint8_t 
     }
 }
 
-void applyGain(int16_t* samples, size_t count, int gain) {
-    for (size_t i = 0; i < count; i++) {
-        int32_t amplified = static_cast<int32_t>(samples[i]) * gain;
-        if (amplified > INT16_MAX) {
-            amplified = INT16_MAX;
-        } else if (amplified < INT16_MIN) {
-            amplified = INT16_MIN;
-        }
-        samples[i] = static_cast<int16_t>(amplified);
-    }
-}
-
 }  // namespace skald

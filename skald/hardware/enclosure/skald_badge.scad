@@ -1,16 +1,26 @@
-// Skald — boîtier insigne imprimable (OpenSCAD)
+// Skald — boîtier insigne imprimable, format « écusson » (OpenSCAD)
 //
 // Trois pièces, toutes imprimables sans support :
 //   tray  : la coque avant (face visible posée sur le plateau)
-//   lid   : le couvercle arrière, vissé, qui porte deux aimants
+//   lid   : le couvercle arrière, vissé, qui porte trois aimants
 //   plate : la contre-plaque aimantée, à glisser sous le vêtement
 //
 // Générer une pièce :   openscad -D 'part="tray"' -o tray.stl skald_badge.scad
 // Vues de contrôle :    part = "assembly" (éclaté) ou "fitcheck" (collisions)
 //
-// Toutes les cotes sont en millimètres. Repère de la coque : X = longueur,
-// Y = hauteur de l'insigne porté (prise USB vers le bas, -Y), Z = épaisseur
-// (Z = 0 : face avant, posée sur le plateau d'impression).
+// Toutes les cotes sont en millimètres. Repère de la coque, insigne porté et vu
+// de derrière (couvercle ôté) : X = largeur, Y = hauteur (prise USB en bas),
+// Z = épaisseur (Z = 0 : face avant, posée sur le plateau d'impression).
+//
+// Plan de l'intérieur :
+//
+//   ┌───────────────────────────────────────────────────┐
+//   │ micro I2S    ( zone tactile )   LED   interrupteur │  bande du haut
+//   │                                 LED   vibreur      │
+//   ├──────────┬────────────────────────────────┬────────┤
+//   │   XIAO   │           batterie             │ fils   │
+//   │  (USB ↓) │                                │        │
+//   └──────────┴────────────────────────────────┴────────┘
 
 part = "assembly";  // "tray", "lid", "plate", "assembly", "fitcheck"
 
@@ -18,16 +28,21 @@ part = "assembly";  // "tray", "lid", "plate", "assembly", "fitcheck"
 // Composants — À VÉRIFIER AU PIED À COULISSE sur vos propres pièces
 // ---------------------------------------------------------------------------
 
-// XIAO ESP32-S3 Sense, caméra retirée. Monté micro vers la face avant.
+// XIAO ESP32-S3 Sense, caméra retirée. Monté carte Sense vers la face avant.
 xiao_w = 17.8;      // largeur de la carte
 xiao_l = 21.0;      // longueur de la carte (la prise USB-C dépasse d'un petit bout)
 module_h = 9.0;     // épaisseur de l'empilement carte principale + carte Sense
 usb_z = 4.7;        // centre de la prise USB-C au-dessus du fond intérieur de la coque
 
-// Batterie LiPo « 402535 » (400 mAh). Changez ces trois cotes pour un autre modèle.
-battery_l = 36.5;
+// Batterie LiPo « 102535 » (850 mAh), circuit de protection compris.
+battery_l = 37.0;
 battery_w = 25.5;
-battery_t = 4.5;
+battery_t = 10.2;
+
+// Module micro I2S. Le logement accepte un SPH0645 (16,7 × 12,7 mm) comme un
+// INMP441 (disque de 14 mm) : indiquez le plus grand encombrement des deux.
+mic_l = 16.7;
+mic_w = 14.0;
 
 led_d = 3.0;        // LED 3 mm
 led_body_h = 4.3;   // hauteur du corps de la LED au-dessus de sa collerette
@@ -52,10 +67,12 @@ fit = 0.2;          // jeu d'emboîtement ; augmentez-le si le couvercle force
 chamfer = 0.8;      // arêtes adoucies
 r_in = 3.4;         // rayon intérieur des angles
 
-standoff = 0.8;     // le XIAO repose sur deux marches : le micro ne touche pas la face
+standoff = 0.8;     // le XIAO repose sur deux marches
 rib = 1.2;          // épaisseur des nervures
-rib_h = 6;          // hauteur des nervures qui calent le XIAO
+rib_h = 6;          // hauteur des nervures de calage
 lip_h = 1.2;        // hauteur de la lèvre de centrage du couvercle
+bay_w = 6;          // travée des fils et du connecteur de la batterie
+strip_h = 18.5;     // hauteur de la bande du haut
 screw_pilot_d = 1.7;  // avant-trou pour vis autotaraudeuse M2
 screw_clear_d = 2.4;
 screw_head_d = 4.4;
@@ -69,35 +86,51 @@ sink = 0.2;         // profondeur d'ancrage des ajouts intérieurs dans le fond 
 // Cotes déduites (ne pas modifier)
 // ---------------------------------------------------------------------------
 
-in_h = module_h + standoff + 0.7;   // hauteur intérieure
+in_h = max(module_h + standoff + 0.7, battery_t + 0.6);   // hauteur intérieure
 xiao_slot = xiao_w + 0.6;
 corner_gap = 2.0;                   // le XIAO ne peut pas aller dans l'angle arrondi
-div_w = 6;                          // travée centrale : LED et vis
-bat_slot = battery_l + 0.5;
-end_gap = 1.6;
+bat_slot_l = battery_l + 0.5;
+bat_slot_w = battery_w + 0.5;
+bat_gap = 0.6;                      // la batterie non plus
 
-in_l = corner_gap + xiao_slot + rib + div_w + bat_slot + end_gap;
-in_w = battery_w + 3;               // 3 mm de couloir pour les fils et l'antenne
+in_l = corner_gap + xiao_slot + rib + bat_slot_l + bay_w;
+in_w = bat_gap + bat_slot_w + rib + strip_h;
 out_l = in_l + 2 * wall;
 out_w = in_w + 2 * wall;
 r_out = r_in + wall;
 z_top = face + in_h;                // dessus des parois = dessous du couvercle
 
-x0 = -in_l / 2;
+x0 = -in_l / 2;                     // parois intérieures : gauche, droite, bas, haut
+x1 = in_l / 2;
+y0 = -in_w / 2;
+y1 = in_w / 2;
+
 xiao_x0 = x0 + corner_gap;
 xiao_cx = xiao_x0 + xiao_slot / 2;
-xiao_y0 = -in_w / 2 + 0.2;          // bord du XIAO côté prise USB
+xiao_y0 = y0 + 0.2;                 // bord du XIAO côté prise USB
 xiao_cy = xiao_y0 + xiao_l / 2;
-div_x0 = xiao_x0 + xiao_slot + rib;
-div_cx = div_x0 + div_w / 2;
-bat_cx = div_x0 + div_w + bat_slot / 2;
-bat_rib_h = in_h - lip_h - battery_t;   // la batterie repose sur deux nervures
 
-led_y = 4.5;                        // les deux LED : rouge en haut (+Y), verte en bas
-boss_y = in_w / 2 - 2.6;
-pad_pos = [bat_cx - 6, -2.5];       // centre de la pastille tactile
-motor_pos = [bat_cx + 8.5, -2.5];
-magnet_pos = [[xiao_cx, 0], [bat_cx + 2, 0]];
+bat_x0 = xiao_x0 + xiao_slot + rib;
+bat_y0 = y0 + bat_gap;
+bat_cx = bat_x0 + bat_slot_l / 2;
+bat_cy = bat_y0 + bat_slot_w / 2;
+
+strip_y0 = bat_y0 + bat_slot_w + rib;   // bas de la bande du haut
+
+pad_pos = [0, strip_y0 + 9];            // la zone tactile, au milieu de la largeur
+mic_slot_l = mic_l + 0.5;
+mic_slot_w = mic_w + 0.6;
+mic_pos = [x0 + 3 + mic_slot_l / 2, strip_y0 + strip_h / 2];
+led_pos = [[12.5, strip_y0 + 5.0],      // LED verte (état), en bas
+           [12.5, strip_y0 + 11.3]];    // LED rouge (enregistrement), en haut
+motor_pos = [23, strip_y0 + 6.2];
+switch_x = 19.5;
+
+// Colonnes de vis : position, puis direction de la paroi à laquelle elles s'adossent.
+boss_pos = [[x0 + 2.6, y0 + 25.4], [x1 - 2.95, y1 - 2.95], [x1 - 2.95, y0 + 2.95]];
+boss_dir = [[-1, 0], [1, 1], [1, -1]];
+
+magnet_pos = [[xiao_cx, xiao_cy], [bat_cx + 6, bat_cy], [pad_pos[0], pad_pos[1]]];
 
 // ---------------------------------------------------------------------------
 // Outils
@@ -126,6 +159,23 @@ module ring(d, width, h) {
     }
 }
 
+// Cadre rectangulaire centré : dimensions intérieures, épaisseur, hauteur.
+module frame(l, w, thickness, h) {
+    linear_extrude(h) difference() {
+        square([l + 2 * thickness, w + 2 * thickness], center = true);
+        square([l, w], center = true);
+    }
+}
+
+// Colonne numéro i, de diamètre d et de hauteur h, prolongée jusque dans sa paroi.
+module boss(i, d, h) {
+    hull() {
+        translate([boss_pos[i][0], boss_pos[i][1], 0]) cylinder(d = d, h = h);
+        translate([boss_pos[i][0] + 3 * boss_dir[i][0], boss_pos[i][1] + 3 * boss_dir[i][1], 0])
+            cylinder(d = d, h = h);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Coque avant
 // ---------------------------------------------------------------------------
@@ -134,12 +184,13 @@ module ring(d, width, h) {
 // « sink » dans le fond et dans les parois : la coque reste d'un seul tenant.
 module tray_inner_features() {
     translate([0, 0, face - sink]) {
-        // Cale du XIAO côté extrémité, avec sa marche d'appui.
+        // --- XIAO ---
+        // Cale côté paroi gauche, avec sa marche d'appui.
         translate([x0 - sink, xiao_y0 + 3, 0]) cube([corner_gap + sink, xiao_l - 6, rib_h + sink]);
         translate([xiao_x0, xiao_y0 + 3, 0]) cube([1, xiao_l - 6, standoff + sink]);
 
-        // Nervure entre le XIAO et la travée centrale, avec sa marche d'appui.
-        translate([xiao_x0 + xiao_slot, -in_w / 2 - sink, 0]) cube([rib, xiao_l + 1.7 + sink, rib_h + sink]);
+        // Nervure entre le XIAO et la batterie, avec sa marche d'appui.
+        translate([xiao_x0 + xiao_slot, y0 - sink, 0]) cube([rib, xiao_l + 1.7 + sink, rib_h + sink]);
         translate([xiao_x0 + xiao_slot - 1, xiao_y0 + 3, 0]) cube([1, xiao_l - 6, standoff + sink]);
 
         // Butées derrière le XIAO : elles encaissent l'effort quand on branche l'USB.
@@ -147,30 +198,36 @@ module tray_inner_features() {
         translate([x0 - sink, stop_y, 0]) cube([corner_gap + 1.5 + sink, 1.5, rib_h + 2 + sink]);
         translate([xiao_x0 + xiao_slot - 1.5, stop_y, 0]) cube([1.5 + rib, 1.5, rib_h + 2 + sink]);
 
-        // Fourreaux des deux LED : la LED affleure la face avant.
-        for (y = [-led_y, led_y])
-            translate([div_cx, y, 0]) cylinder(d = led_d + 2.6, h = led_body_h - face + sink);
+        // --- Batterie ---
+        // Nervure au-dessus de la batterie : elle la sépare de la bande du haut.
+        translate([xiao_x0 + xiao_slot, bat_y0 + bat_slot_w, 0])
+            cube([rib + bat_slot_l, rib, rib_h + sink]);
+        // Butée au bout de la batterie : la travée des fils reste libre.
+        translate([bat_x0 + bat_slot_l, y0 - sink, 0]) cube([rib, 8 + sink, rib_h + sink]);
 
-        // Colonnes de vis, adossées aux parois.
-        for (side = [-1, 1]) hull() {
-            translate([div_cx, side * boss_y, 0]) cylinder(d = boss_d, h = in_h + sink);
-            translate([div_cx - boss_d / 2, side * (in_w / 2 + sink) - (side > 0 ? 1 : 0), 0])
-                cube([boss_d, 1, in_h + sink]);
+        // --- Bande du haut ---
+        // Logement du micro : un muret autour du module, et un cadre sur lequel
+        // il repose. Le cadre ferme une petite chambre au-dessus des ouïes.
+        translate([mic_pos[0], mic_pos[1], 0]) {
+            frame(mic_slot_l, mic_slot_w, 1, 2.4 + sink);
+            frame(10.5, 9.5, 1, 0.6 + sink);
         }
 
-        // Nervures qui portent la batterie (un couloir reste libre côté bas).
-        for (dx = [-16, 16])
-            translate([bat_cx + dx - 0.8, -in_w / 2 + 3, 0]) cube([1.6, in_w - 3 + sink, bat_rib_h + sink]);
+        // Fourreaux des deux LED : la LED affleure la face avant.
+        for (p = led_pos)
+            translate([p[0], p[1], 0]) cylinder(d = led_d + 2.6, h = led_body_h - face + sink);
 
         // Logement de l'interrupteur, contre la paroi du haut.
         for (side = [-1, 1])
-            translate([bat_cx + side * (switch_l / 2 + 0.15 + rib / 2) - rib / 2,
-                       in_w / 2 - switch_depth, 0])
+            translate([switch_x + side * (switch_l / 2 + 0.15 + rib / 2) - rib / 2, y1 - switch_depth, 0])
                 cube([rib, switch_depth + sink, switch_h + sink]);
 
         // Repères de collage : pastille tactile et vibreur.
         translate([pad_pos[0], pad_pos[1], 0]) ring(pad_d + 1.2, 0.6, 0.4 + sink);
         translate([motor_pos[0], motor_pos[1], 0]) ring(motor_d + 1.2, 0.6, 0.4 + sink);
+
+        // --- Colonnes de vis ---
+        for (i = [0 : len(boss_pos) - 1]) boss(i, boss_d, in_h + sink);
     }
 }
 
@@ -187,20 +244,20 @@ module tray_cutouts() {
     translate([xiao_cx - 6.75, -out_w / 2 - eps, face + usb_z - 4.25]) cube([13.5, 0.8, 8.5]);
 
     // Trous des LED.
-    for (y = [-led_y, led_y])
-        translate([div_cx, y, -1]) cylinder(d = led_d + 0.3, h = led_body_h + 2);
+    for (p = led_pos)
+        translate([p[0], p[1], -1]) cylinder(d = led_d + 0.3, h = led_body_h + 2);
 
     // Avant-trous des vis.
-    for (side = [-1, 1])
-        translate([div_cx, side * boss_y, z_top - 8.5]) cylinder(d = screw_pilot_d, h = 9);
+    for (p = boss_pos)
+        translate([p[0], p[1], z_top - 8.5]) cylinder(d = screw_pilot_d, h = 9);
 
     // Fente du levier de l'interrupteur.
-    translate([bat_cx - 2.3, in_w / 2 - 1, face + switch_h / 2 - 1.1]) cube([4.6, wall + 2, 2.2]);
+    translate([switch_x - 2.3, y1 - 1, face + switch_h / 2 - 1.1]) cube([4.6, wall + 2, 2.2]);
 
     // Ouïes du micro : cinq fentes en forme d'onde sonore.
-    slot_lengths = [3, 6, 9, 6, 3];
+    slot_lengths = [3, 5.5, 8, 5.5, 3];
     for (i = [0 : 4])
-        translate([xiao_cx + (i - 2) * 2.2, xiao_cy, -1]) hull() {
+        translate([mic_pos[0] + (i - 2) * 2, mic_pos[1], -1]) hull() {
             for (side = [-1, 1])
                 translate([0, side * (slot_lengths[i] - 1) / 2, 0]) cylinder(d = 1, h = face + 2);
         }
@@ -236,23 +293,23 @@ module lid() {
             translate([0, 0, z_top + lid_t]) mirror([0, 0, 1])
                 chamfered_slab(out_l, out_w, r_out, lid_t, chamfer);
 
-            // Lèvre de centrage, interrompue au droit des colonnes de vis.
+            // Lèvre de centrage, interrompue là où un composant monte jusqu'au couvercle.
             difference() {
                 translate([0, 0, z_top - lip_h]) linear_extrude(lip_h + eps) difference() {
                     rounded_rect(in_l - 2 * fit, in_w - 2 * fit, r_in - fit);
                     rounded_rect(in_l - 2 * fit - 2 * rib, in_w - 2 * fit - 2 * rib, r_in - fit - rib);
                 }
-                for (side = [-1, 1])
-                    translate([div_cx - boss_d / 2 - 0.5, side * in_w / 2 - (side > 0 ? 6 : 0), z_top - lip_h - 1])
-                        cube([boss_d + 1, 6, lip_h + 1]);
-                // … et au-dessus du XIAO, qui monte presque jusqu'au couvercle.
-                translate([xiao_x0 - 0.5, -in_w / 2 - 1, z_top - lip_h - 1])
-                    cube([xiao_slot + 1, 4, lip_h + 1]);
+                // … au droit des colonnes de vis,
+                translate([0, 0, z_top - lip_h - 1])
+                    for (i = [0 : len(boss_pos) - 1]) boss(i, boss_d + 1, lip_h + 1);
+                // … et le long du bord bas, occupé par le XIAO et la batterie.
+                translate([xiao_x0 - 0.5, y0 - 1, z_top - lip_h - 1])
+                    cube([xiao_slot + rib + bat_slot_l + 1, 4, lip_h + 1]);
             }
         }
 
         // Passages des vis et logements des têtes.
-        for (side = [-1, 1]) translate([div_cx, side * boss_y, 0]) {
+        for (p = boss_pos) translate([p[0], p[1], 0]) {
             translate([0, 0, z_top - 1]) cylinder(d = screw_clear_d, h = lid_t + 2);
             translate([0, 0, z_top + lid_t - 1.4]) cylinder(d = screw_head_d, h = 2);
         }
@@ -285,15 +342,19 @@ module components() {
     // XIAO + carte Sense
     translate([xiao_cx - xiao_w / 2, xiao_y0, face + standoff]) cube([xiao_w, xiao_l, module_h]);
     // Batterie
-    translate([bat_cx - battery_l / 2, in_w / 2 - 0.8 - battery_w, face + bat_rib_h])
-        cube([battery_l, battery_w, battery_t]);
+    translate([bat_cx - battery_l / 2, bat_cy - battery_w / 2, face]) cube([battery_l, battery_w, battery_t]);
+    // Micro : la carte du SPH0645 et le disque de l'INMP441, posés sur le cadre
+    translate([mic_pos[0], mic_pos[1], face + 0.6]) {
+        translate([-16.7 / 2, -12.7 / 2, 0]) cube([16.7, 12.7, 1.6]);
+        cylinder(d = 14, h = 1.6);
+    }
     // LED
-    for (y = [-led_y, led_y]) {
-        translate([div_cx, y, 0]) cylinder(d = led_d, h = led_body_h);
-        translate([div_cx, y, led_body_h]) cylinder(d = led_d + 0.8, h = 1);
+    for (p = led_pos) {
+        translate([p[0], p[1], 0]) cylinder(d = led_d, h = led_body_h);
+        translate([p[0], p[1], led_body_h]) cylinder(d = led_d + 0.8, h = 1);
     }
     // Interrupteur
-    translate([bat_cx - switch_l / 2, in_w / 2 - switch_depth, face]) cube([switch_l, switch_depth, switch_h]);
+    translate([switch_x - switch_l / 2, y1 - switch_depth, face]) cube([switch_l, switch_depth, switch_h]);
     // Vibreur et pastille tactile
     translate([motor_pos[0], motor_pos[1], face]) cylinder(d = motor_d, h = 2.7);
     translate([pad_pos[0], pad_pos[1], face]) cylinder(d = pad_d, h = 0.1);
@@ -322,6 +383,6 @@ if (part == "tray") {
     // Vue éclatée, face avant vers le bas.
     color("SteelBlue") tray();
     color("Orange", 0.9) components();
-    color("LightSteelBlue") translate([0, 0, 14]) lid();
-    color("SlateGray") translate([0, 0, 28]) plate();
+    color("LightSteelBlue") translate([0, 0, 16]) lid();
+    color("SlateGray") translate([0, 0, 30]) plate();
 }

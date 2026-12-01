@@ -48,8 +48,8 @@ Les échanges entre les briques sont spécifiés dans [`docs/protocole.md`](docs
 
 | Dossier | Rôle | Technologie | État de la vérification |
 |---|---|---|---|
-| [`hardware/`](hardware/) | câblage et boîtier imprimable | XIAO ESP32-S3 Sense, OpenSCAD | pièces 3D étanches, sans collision ; **aucun exemplaire assemblé** |
-| [`firmware/`](firmware/) | l'insigne | C++, PlatformIO | compile pour l'ESP32-S3 ; 45 tests de la logique ; **jamais exécuté sur le matériel** |
+| [`hardware/`](hardware/) | câblage et boîtier imprimable | XIAO ESP32-S3 Sense, micro I2S, OpenSCAD | pièces 3D étanches, sans collision ; **aucun exemplaire assemblé** |
+| [`firmware/`](firmware/) | l'insigne | C++, PlatformIO | compile pour l'ESP32-S3 ; 49 tests de la logique ; **jamais exécuté sur le matériel** |
 | [`mobile/`](mobile/) | réglage en Bluetooth | Flutter | 92 tests, analyse sans avertissement ; **non compilé pour Android/iOS** |
 | [`backend/`](backend/) | réception, file d'attente, interface web | Symfony 7.4, PostgreSQL | 34 tests ; chaîne complète essayée avec le simulateur d'insigne et le vrai pipeline ; **image Docker non construite** |
 | [`pipeline/`](pipeline/) | transcription, locuteurs, résumé, traduction | Python, FastAPI, faster-whisper | 82 tests ; essai réel de transcription réussi ; **aucun vrai LLM ni diarisation réelle essayés** |

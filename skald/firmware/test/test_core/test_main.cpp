@@ -1,6 +1,7 @@
 // Tests de la logique de l'insigne, exécutés sur le PC : pio test -e native
 #include <unity.h>
 
+#include "audio.h"
 #include "battery_gauge.h"
 #include "controller.h"
 #include "pattern.h"
@@ -508,14 +509,67 @@ void test_ctr_counter_propagates_carry() {
     TEST_ASSERT_EQUAL_UINT8(0x01, counter[13]);
 }
 
-void test_gain_saturates() {
-    int16_t samples[] = {100, -100, 20000, -20000, 0};
-    applyGain(samples, 5, 4);
-    TEST_ASSERT_EQUAL_INT16(400, samples[0]);
-    TEST_ASSERT_EQUAL_INT16(-400, samples[1]);
-    TEST_ASSERT_EQUAL_INT16(32767, samples[2]);
-    TEST_ASSERT_EQUAL_INT16(-32768, samples[3]);
-    TEST_ASSERT_EQUAL_INT16(0, samples[4]);
+// ---------------------------------------------------------------------------
+// Mise en forme du son
+// ---------------------------------------------------------------------------
+
+void test_mic_filter_amplifies_and_saturates() {
+    MicFilter filter(4);
+    TEST_ASSERT_EQUAL_INT16(400, filter.process(100));
+    filter.reset();
+    TEST_ASSERT_EQUAL_INT16(32767, filter.process(20000));
+    filter.reset();
+    TEST_ASSERT_EQUAL_INT16(-32768, filter.process(-20000));
+}
+
+void test_mic_filter_removes_dc_offset() {
+    MicFilter filter(1);
+    int16_t last = 0;
+    // Un signal constant (pur décalage, sans son) doit retomber à zéro.
+    for (int i = 0; i < 4000; i++) {
+        last = filter.process(5000);
+    }
+    TEST_ASSERT_INT16_WITHIN(1, 0, last);
+}
+
+void test_mic_filter_keeps_voice_frequencies() {
+    MicFilter filter(1);
+    // Un signal carré à 500 Hz (16 échantillons haut, 16 bas), posé sur un décalage.
+    int16_t highest = 0;
+    int16_t lowest = 0;
+    for (int i = 0; i < 4000; i++) {
+        float sample = 5000 + ((i / 16) % 2 == 0 ? 1000 : -1000);
+        int16_t out = filter.process(sample);
+        if (i > 3000) {
+            if (out > highest) highest = out;
+            if (out < lowest) lowest = out;
+        }
+    }
+    // L'amplitude est conservée, le décalage a disparu.
+    TEST_ASSERT_INT16_WITHIN(120, 1000, highest);
+    TEST_ASSERT_INT16_WITHIN(120, -1000, lowest);
+}
+
+void test_i2s_words_are_scaled_to_16_bits() {
+    MicFilter filter(1);
+    // Mots de 32 bits : 0x01000000 vaut 256 à l'échelle 16 bits.
+    const int32_t raw[] = {0x01000000, -0x01000000};
+    int16_t out[2];
+    filterI2s32(filter, raw, out, 1);
+    TEST_ASSERT_EQUAL_INT16(256, out[0]);
+    filter.reset();
+    filterI2s32(filter, raw + 1, out + 1, 1);
+    TEST_ASSERT_EQUAL_INT16(-256, out[1]);
+}
+
+void test_i2s_low_bits_survive_gain() {
+    // Un son très faible (1/4 de pas à l'échelle 16 bits) redevient audible
+    // une fois amplifié : les bits supplémentaires du micro ne sont pas perdus.
+    MicFilter filter(16);
+    const int32_t raw[] = {0x4000};
+    int16_t out[1];
+    filterI2s32(filter, raw, out, 1);
+    TEST_ASSERT_EQUAL_INT16(4, out[0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -572,7 +626,12 @@ int main() {
     RUN_TEST(test_nonce_counter_part_is_zero);
     RUN_TEST(test_ctr_counter_adds_block_index);
     RUN_TEST(test_ctr_counter_propagates_carry);
-    RUN_TEST(test_gain_saturates);
+
+    RUN_TEST(test_mic_filter_amplifies_and_saturates);
+    RUN_TEST(test_mic_filter_removes_dc_offset);
+    RUN_TEST(test_mic_filter_keeps_voice_frequencies);
+    RUN_TEST(test_i2s_words_are_scaled_to_16_bits);
+    RUN_TEST(test_i2s_low_bits_survive_gain);
 
     return UNITY_END();
 }

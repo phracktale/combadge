@@ -9,6 +9,8 @@
 #include <SD.h>
 #include <atomic>
 
+#include "audio.h"
+#include "config.h"
 #include "pcm_cipher.h"
 
 class Recorder {
@@ -31,15 +33,22 @@ public:
     bool failed() const { return failed_; }
 
 private:
+    static constexpr size_t kBlockSamples = 1024;  // 64 ms de son
+
     static void taskEntry(void* self);
     void captureLoop();
+    size_t readBlock();
     bool startMicrophone();
     void stopMicrophone();
 
     const uint8_t* key_ = nullptr;
     File file_;
     PcmCipher cipher_;
-    int16_t samples_[2048];  // 128 ms de son
+    skald::MicFilter filter_{kMicGain};
+    int16_t samples_[kBlockSamples];  // le son prêt à écrire
+#if SKALD_MIC == SKALD_MIC_I2S
+    int32_t raw_[kBlockSamples];      // les mots de 32 bits du micro I2S
+#endif
 
     bool recording_ = false;
     std::atomic<bool> keepRunning_{false};

@@ -10,6 +10,10 @@ namespace {
 
 const i2s_port_t kI2sPort = I2S_NUM_0;
 
+// Au démarrage, le micro produit un « clac » puis se stabilise : on jette
+// les premiers blocs (ici 3 × 64 ms).
+const int kDiscardedBlocks = 3;
+
 }  // namespace
 
 void Recorder::begin(const uint8_t* key) {
@@ -47,6 +51,7 @@ bool Recorder::start(uint32_t sequence, uint32_t startedAtEpoch) {
         return false;
     }
     cipher_.begin(key_, header.nonce);
+    filter_.reset();
 
     // La LED rouge s'allume avant le micro.
     digitalWrite(kPinRecordLed, HIGH);
@@ -91,26 +96,25 @@ void Recorder::taskEntry(void* self) {
 
 void Recorder::captureLoop() {
     uint32_t lastFlushMs = millis();
-    bool firstBlock = true;
+    int blocksToDiscard = kDiscardedBlocks;
 
     while (keepRunning_) {
-        size_t bytesRead = 0;
-        i2s_read(kI2sPort, samples_, sizeof(samples_), &bytesRead, pdMS_TO_TICKS(200));
-        if (bytesRead == 0) {
+        size_t count = readBlock();
+        if (count == 0) {
             continue;
         }
-        if (firstBlock) {
-            firstBlock = false;  // le micro produit un « clac » au démarrage : on le jette
+        if (blocksToDiscard > 0) {
+            blocksToDiscard--;
             continue;
         }
 
-        skald::applyGain(samples_, bytesRead / sizeof(int16_t), kMicGain);
+        uint8_t* bytes = reinterpret_cast<uint8_t*>(samples_);
+        size_t length = count * sizeof(int16_t);
         if (SKALD_ENCRYPT_SD) {
-            cipher_.process(reinterpret_cast<uint8_t*>(samples_), bytesRead);
+            cipher_.process(bytes, length);
         }
 
-        size_t written = file_.write(reinterpret_cast<uint8_t*>(samples_), bytesRead);
-        if (written != bytesRead) {
+        if (file_.write(bytes, length) != length) {
             failed_ = true;  // carte pleine ou retirée
             break;
         }
@@ -126,22 +130,50 @@ void Recorder::captureLoop() {
     taskEnded_ = true;
 }
 
+// Lit un bloc du micro et le met en forme dans samples_.
+// Renvoie le nombre d'échantillons obtenus (0 si le micro n'a rien donné).
+size_t Recorder::readBlock() {
+    size_t bytesRead = 0;
+#if SKALD_MIC == SKALD_MIC_I2S
+    i2s_read(kI2sPort, raw_, sizeof(raw_), &bytesRead, pdMS_TO_TICKS(200));
+    size_t count = bytesRead / sizeof(int32_t);
+    skald::filterI2s32(filter_, raw_, samples_, count);
+#else
+    i2s_read(kI2sPort, samples_, sizeof(samples_), &bytesRead, pdMS_TO_TICKS(200));
+    size_t count = bytesRead / sizeof(int16_t);
+    skald::filterPcm16(filter_, samples_, count);
+#endif
+    return count;
+}
+
 bool Recorder::startMicrophone() {
     i2s_config_t config = {};
-    config.mode = static_cast<i2s_mode_t>(I2S_MODE_MASTER | I2S_MODE_RX | I2S_MODE_PDM);
     config.sample_rate = kSampleRate;
-    config.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
     config.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT;
     config.communication_format = I2S_COMM_FORMAT_STAND_I2S;
-    config.dma_buf_count = 16;  // 16 × 1024 échantillons = 1 s de réserve
+    config.dma_buf_count = 16;  // environ une seconde de réserve si la carte tarde
     config.dma_buf_len = 1024;
 
     i2s_pin_config_t pins = {};
     pins.mck_io_num = I2S_PIN_NO_CHANGE;
+    pins.data_out_num = I2S_PIN_NO_CHANGE;
+
+#if SKALD_MIC == SKALD_MIC_I2S
+    // INMP441 / SPH0645 : I2S standard, un mot de 32 bits par échantillon.
+    // Le micro parle sur la voie gauche quand sa broche L/R (ou SEL) est à la masse.
+    config.mode = static_cast<i2s_mode_t>(I2S_MODE_MASTER | I2S_MODE_RX);
+    config.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;
+    pins.bck_io_num = kPinI2sClock;
+    pins.ws_io_num = kPinI2sWordSelect;
+    pins.data_in_num = kPinI2sData;
+#else
+    // Micro PDM de la carte Sense.
+    config.mode = static_cast<i2s_mode_t>(I2S_MODE_MASTER | I2S_MODE_RX | I2S_MODE_PDM);
+    config.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
     pins.bck_io_num = I2S_PIN_NO_CHANGE;
     pins.ws_io_num = kPinMicClock;  // en PDM, l'horloge sort sur la broche « WS »
-    pins.data_out_num = I2S_PIN_NO_CHANGE;
     pins.data_in_num = kPinMicData;
+#endif
 
     if (i2s_driver_install(kI2sPort, &config, 0, nullptr) != ESP_OK) {
         return false;
@@ -154,6 +186,6 @@ bool Recorder::startMicrophone() {
 }
 
 void Recorder::stopMicrophone() {
-    // Sans horloge, le micro PDM se met de lui-même en sommeil.
+    // Sans horloge, le micro se met de lui-même en sommeil.
     i2s_driver_uninstall(kI2sPort);
 }

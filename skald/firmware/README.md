@@ -3,7 +3,7 @@
 Firmware C++ (PlatformIO, Arduino Core ESP32) pour le **XIAO ESP32-S3 Sense**.
 
 > **État :** le firmware **compile** pour l'ESP32-S3 et sa logique est couverte par
-> 45 tests exécutés sur PC. Il **n'a pas encore tourné sur un vrai insigne** :
+> 49 tests exécutés sur PC. Il **n'a pas encore tourné sur un vrai insigne** :
 > la première mise sous tension demandera des réglages (voir
 > [Première mise en route](#première-mise-en-route) et [Ce qui reste à valider](#ce-qui-reste-à-valider-sur-le-matériel)).
 
@@ -76,8 +76,39 @@ Faites ces essais **sur la table, avant de fermer le boîtier**.
 4. **Vérifier un fichier audio.** Avec `SKALD_ENCRYPT_SD` à `0`, les fichiers
    `/rec/*.skr` sont lisibles : 32 octets d'en-tête puis du PCM brut.
    `ffmpeg -f s16le -ar 16000 -ac 1 -skip_initial_bytes 32 -i 000001.skr essai.wav`
-   Si le son est trop faible ou saturé, ajustez `kMicGain`.
+   Si le son est trop faible ou saturé, ajustez `kMicGain`. Si le fichier est muet,
+   voir [Le micro](#le-micro).
 5. **Remettre** `SKALD_ENCRYPT_SD` et `SKALD_IDLE_SLEEP` à `1` pour l'usage réel.
+
+## Le micro
+
+Le firmware accepte un micro I2S externe (INMP441 ou SPH0645, réglage par défaut) ou le
+micro PDM d'origine de la carte Sense. Le choix se fait dans `include/config.h` :
+
+```cpp
+#define SKALD_MIC SKALD_MIC_I2S      // INMP441 ou SPH0645, sur D2, D6 et D7
+#define SKALD_MIC SKALD_MIC_ONBOARD  // micro de la carte Sense, sans câblage
+```
+
+Les deux micros I2S utilisent le même code et le même câblage
+(voir [`../hardware/README.md`](../hardware/README.md)).
+
+Quel que soit le micro, chaque échantillon passe par le même traitement
+(`lib/skald_core/src/audio.cpp`) :
+
+1. un filtre passe-haut retire la **composante continue**, un décalage constant du
+   signal, marqué sur le SPH0645 ;
+2. le son est **amplifié** (`kMicGain` : 16 pour un micro I2S, 4 pour le micro d'origine) ;
+3. les pointes trop fortes sont **écrêtées** proprement.
+
+Un micro I2S livre des mots de 32 bits, dont 18 à 24 bits utiles. Ils sont ramenés à
+16 bits **après** l'amplification : les sons faibles gardent leur finesse.
+
+Si le fichier est muet avec un micro I2S :
+
+- vérifiez que la broche L/R (INMP441) ou SEL (SPH0645) est bien à la masse ;
+- sinon, remplacez `I2S_CHANNEL_FMT_ONLY_LEFT` par `I2S_CHANNEL_FMT_ONLY_RIGHT` dans
+  `src/recorder.cpp` : selon les versions du pilote, les deux voies sont interverties.
 
 ## Relier l'insigne au serveur
 
@@ -107,10 +138,11 @@ lib/skald_core/     logique pure, sans matériel, testée sur PC
   controller        la machine à états de l'insigne
   pattern           motifs de clignotement et de vibration
   battery_gauge     tension → pourcentage
-  rec_format        format des fichiers .skr, compteur AES-CTR, gain audio
+  audio             mise en forme du son : composante continue, gain, écrêtage
+  rec_format        format des fichiers .skr, compteur AES-CTR
 src/                ce qui touche au matériel
   main.cpp          la boucle : capteur → décision → matériel → repos
-  recorder          micro PDM → chiffrement → carte microSD (et LED rouge)
+  recorder          micro → mise en forme → chiffrement → carte microSD (et LED rouge)
   uploader          envoi Wi-Fi par morceaux, avec reprise
   ble_config        mode réglage Bluetooth
   settings          réglages en mémoire interne (NVS)
@@ -118,7 +150,7 @@ src/                ce qui touche au matériel
   touch_sensor      lecture du capteur capacitif
   pcm_cipher        AES-256-CTR
 include/config.h    broches, durées, options : le seul fichier à adapter
-test/test_core/     les 45 tests
+test/test_core/     les 49 tests
 ```
 
 Le principe : `main.cpp` lit le capteur, donne le résultat au `Controller`, et
@@ -137,7 +169,9 @@ pu être essayés ici :
 |---|---|---|
 | Seuils du capteur tactile à travers le boîtier | tapotements ignorés ou parasites | étape 1 ci-dessus |
 | **Veille légère** : le capteur tactile doit continuer à mesurer pendant la veille | tapotements manqués au repos | `SKALD_IDLE_SLEEP 0` (au prix de l'autonomie) |
-| Canal du micro PDM (`I2S_CHANNEL_FMT_ONLY_LEFT`) | fichier muet | essayer `ONLY_RIGHT` dans `recorder.cpp` |
+| Voie du micro (`I2S_CHANNEL_FMT_ONLY_LEFT`) | fichier muet | essayer `ONLY_RIGHT` dans `recorder.cpp` (voir [Le micro](#le-micro)) |
+| Micro SPH0645 avec l'I2S de l'ESP32-S3 | son déformé ou très faible | utiliser l'INMP441 |
+| Horloge du micro (1 MHz) près du fil de la pastille tactile | tapotements parasites pendant l'enregistrement | éloigner les fils, relever `kTouchPressRatio` |
 | Appairage Bluetooth chiffré avec iOS et Android | réglage par l'app impossible | fichier `skald.json` sur la carte |
 | Consommation réelle, autonomie | estimations seulement (voir `../hardware/`) | mesure au multimètre |
 

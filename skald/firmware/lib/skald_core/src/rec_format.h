@@ -35,7 +35,4 @@ void buildNonce(uint32_t sequence, const uint8_t random[8], uint8_t nonce[kNonce
 // n'importe quelle position du fichier, donc de reprendre un envoi interrompu.
 void ctrCounterAt(const uint8_t nonce[kNonceSize], uint64_t blockIndex, uint8_t counter[kNonceSize]);
 
-// Amplifie des échantillons 16 bits en écrêtant proprement (pas de repliement).
-void applyGain(int16_t* samples, size_t count, int gain);
-
 }  // namespace skald
