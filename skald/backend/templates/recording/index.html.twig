@@ -16,7 +16,7 @@
             <input type="search" id="q" name="q" value="{{ search }}" class="form-control w-auto flex-grow-1">
             <button type="submit" class="btn btn-primary">Rechercher</button>
             {% if search %}
-                <a class="btn btn-outline-secondary" href="{{ path('recording_index') }}">Effacer la recherche</a>
+                <a class="btn btn-outline-dark" href="{{ path('recording_index') }}">Effacer la recherche</a>
             {% endif %}
         </div>
     </form>
@@ -30,7 +30,7 @@
         {% endif %}
     {% else %}
         <div class="table-responsive" role="region" aria-labelledby="titre-tableau" tabindex="0">
-            <table class="table table-striped align-middle caption-top">
+            <table class="table align-middle caption-top">
                 <caption id="titre-tableau">
                     {% if search %}
                         {{ total }} enregistrement{{ total > 1 ? 's' }} pour « {{ search }} »,

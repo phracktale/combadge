@@ -51,13 +51,18 @@ Les échanges entre les briques sont spécifiés dans [`docs/protocole.md`](docs
 | [`hardware/`](hardware/) | câblage et boîtier imprimable | XIAO ESP32-S3 Sense, OpenSCAD | pièces 3D étanches, sans collision ; **aucun exemplaire assemblé** |
 | [`firmware/`](firmware/) | l'insigne | C++, PlatformIO | compile pour l'ESP32-S3 ; 45 tests de la logique ; **jamais exécuté sur le matériel** |
 | [`mobile/`](mobile/) | réglage en Bluetooth | Flutter | 92 tests, analyse sans avertissement ; **non compilé pour Android/iOS** |
-| [`backend/`](backend/) | réception, file d'attente, interface web | Symfony 7.4, PostgreSQL | voir son README |
+| [`backend/`](backend/) | réception, file d'attente, interface web | Symfony 7.4, PostgreSQL | 34 tests ; chaîne complète essayée avec le simulateur d'insigne et le vrai pipeline ; **image Docker non construite** |
 | [`pipeline/`](pipeline/) | transcription, locuteurs, résumé, traduction | Python, FastAPI, faster-whisper | 82 tests ; essai réel de transcription réussi ; **aucun vrai LLM ni diarisation réelle essayés** |
 
 En clair : **le logiciel est écrit et testé autant qu'il peut l'être sans matériel. Le
 produit ne sera « fini » qu'après l'assemblage d'un premier insigne**, qui demandera des
 réglages (seuils tactiles, cotes du boîtier). Chaque README liste précisément ce qui
 reste à valider.
+
+![Page d'un enregistrement : lecteur audio, transcription horodatée, actions de gestion](docs/images/interface-enregistrement.png)
+
+*L'interface web après un essai réel : un extrait de discours envoyé par le simulateur
+d'insigne, transcrit par Whisper. Sans LLM configuré, il n'y a ni titre ni résumé.*
 
 ## Par où commencer
 
@@ -70,6 +75,16 @@ reste à valider.
    avec l'app mobile ([`mobile/README.md`](mobile/README.md)) ou un simple fichier
    `skald.json` sur la carte microSD.
 4. Deux tapotements.
+
+### Essayer le serveur sans insigne
+
+[`tools/fake_badge.py`](tools/fake_badge.py) envoie un fichier WAV au backend exactement
+comme le ferait l'insigne (morceaux, reprise, finalisation). Aucune dépendance :
+
+```bash
+ffmpeg -i reunion.mp3 -ac 1 -ar 16000 -c:a pcm_s16le reunion.wav
+python3 tools/fake_badge.py --url http://localhost:8080 --token JETON reunion.wav
+```
 
 ## Déployer le serveur
 

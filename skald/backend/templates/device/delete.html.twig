@@ -23,6 +23,6 @@
     <form method="post" action="{{ path('device_delete', {id: device.id}) }}" class="d-flex flex-wrap gap-2">
         <input type="hidden" name="_token" value="{{ csrf_token('device') }}">
         <button type="submit" class="btn btn-danger">Révoquer et supprimer</button>
-        <a class="btn btn-outline-secondary" href="{{ path('device_index') }}">Annuler</a>
+        <a class="btn btn-outline-dark" href="{{ path('device_index') }}">Annuler</a>
     </form>
 {% endblock %}

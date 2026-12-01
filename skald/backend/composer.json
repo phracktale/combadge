@@ -1,4 +1,6 @@
 {
+    "name": "combadge/skald-backend",
+    "description": "Backend web de Skald : réception des enregistrements de l'insigne, traitement et consultation.",
     "type": "project",
     "license": "MIT",
     "minimum-stability": "stable",
@@ -79,7 +81,8 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "7.4.*"
+            "require": "7.4.*",
+            "docker": false
         }
     },
     "require-dev": {

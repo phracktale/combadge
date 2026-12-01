@@ -1,3 +1,6 @@
+# Le .env du backend ne contient que des valeurs par défaut, sans secret : il est versionné,
+# même si un .gitignore placé plus haut dans le dépôt ignore les fichiers .env.
+!/.env
 
 ###> symfony/framework-bundle ###
 /.env.local

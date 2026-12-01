@@ -13,7 +13,7 @@
     <body>
         <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-        <header class="border-bottom bg-body-tertiary mb-4">
+        <header class="border-bottom mb-4">
             <div class="container d-flex flex-wrap align-items-center gap-3 py-2">
                 <a class="navbar-brand fw-bold fs-4" href="{{ path('home') }}">Skald</a>
 
@@ -38,7 +38,7 @@
                     <form method="post" action="{{ path('logout') }}" class="d-flex flex-wrap align-items-center gap-2">
                         <span>{{ app.user.userIdentifier }}</span>
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Déconnexion</button>
+                        <button type="submit" class="btn btn-outline-dark btn-sm">Déconnexion</button>
                     </form>
                 {% endif %}
             </div>

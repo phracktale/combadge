@@ -6,6 +6,7 @@ use App\Entity\Device;
 use App\Repository\DeviceRepository;
 use App\Repository\RecordingRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,6 +21,8 @@ class DeviceController extends WebController
     public function __construct(
         private readonly DeviceRepository $devices,
         private readonly EntityManagerInterface $entityManager,
+        #[Autowire(env: 'DEFAULT_URI')]
+        private readonly string $serverUrl,
     ) {
     }
 
@@ -30,6 +33,8 @@ class DeviceController extends WebController
             'devices' => $this->devices->findBy(['owner' => $this->getCurrentUser()], ['name' => 'ASC']),
             // remove() lit la valeur et l'efface : le jeton en clair n'est affiché qu'une fois.
             'new_token' => $request->getSession()->remove(self::NEW_TOKEN_SESSION_KEY),
+            // Adresse à saisir dans l'app mobile avec le jeton (protocole § 3 : sans barre finale).
+            'server_url' => rtrim($this->serverUrl, '/'),
             'name' => '',
             'name_error' => null,
         ]);
@@ -51,6 +56,7 @@ class DeviceController extends WebController
             return $this->render('device/index.html.twig', [
                 'devices' => $this->devices->findBy(['owner' => $this->getCurrentUser()], ['name' => 'ASC']),
                 'new_token' => null,
+                'server_url' => null,
                 'name' => $name,
                 'name_error' => $nameError,
             ], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));

@@ -2,6 +2,37 @@
  * Styles propres à Skald, en complément de Bootstrap.
  */
 
+/*
+ * Bleu un peu plus sombre que celui de Bootstrap, pour les liens et les boutons principaux :
+ * contraste de 6,4:1 sur fond blanc (le bleu d'origine est tout juste à 4,5:1, le seuil AA).
+ */
+:root {
+    --bs-link-color: #0a58ca;
+    --bs-link-color-rgb: 10, 88, 202;
+    --bs-link-hover-color: #084298;
+    --bs-link-hover-color-rgb: 8, 66, 152;
+}
+
+.btn-primary {
+    --bs-btn-bg: #0a58ca;
+    --bs-btn-border-color: #0a58ca;
+    --bs-btn-hover-bg: #084298;
+    --bs-btn-hover-border-color: #084298;
+    --bs-btn-active-bg: #084298;
+    --bs-btn-active-border-color: #084298;
+}
+
+.pagination {
+    --bs-pagination-active-bg: #0a58ca;
+    --bs-pagination-active-border-color: #0a58ca;
+}
+
+/* Dans un message, le code (adresse du serveur, jeton) garde la couleur du texte : le rose de Bootstrap y manque de contraste. */
+.alert code {
+    color: inherit;
+    font-weight: 700;
+}
+
 /* Lien d'évitement : hors écran, il apparaît dès qu'il reçoit le focus clavier. */
 .skip-link {
     position: absolute;
@@ -18,15 +49,18 @@
     transform: none;
 }
 
-/* Focus clavier toujours bien visible, y compris sur les liens. */
+/*
+ * Focus clavier toujours bien visible, et identique partout. « !important » parce que
+ * Bootstrap retire le contour de ses boutons et de ses champs au profit d'un halo trop pâle.
+ */
 :focus-visible {
-    outline: 3px solid #0a3d91;
+    outline: 3px solid #052c65 !important;
     outline-offset: 2px;
 }
 
 /* Le contenu principal reçoit le focus après le lien d'évitement : pas de cadre autour de toute la page. */
-main:focus {
-    outline: none;
+main:focus-visible {
+    outline: none !important;
 }
 
 /* Rubrique courante du menu : signalée par la graisse et le soulignement, pas seulement par la couleur. */

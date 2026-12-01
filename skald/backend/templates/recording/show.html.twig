@@ -48,7 +48,7 @@
             {% else %}
                 La transcription et le résumé sont en préparation : cela peut prendre plusieurs minutes.
             {% endif %}
-            <a href="{{ path('recording_show', {id: recording.id}) }}">Actualiser la page</a>
+            <a class="alert-link" href="{{ path('recording_show', {id: recording.id}) }}">Actualiser la page</a>
         </div>
     {% endif %}
 
@@ -56,8 +56,7 @@
         <section aria-labelledby="titre-ecoute" class="mb-5">
             <h2 id="titre-ecoute">Écoute</h2>
             {# data-player : repère utilisé par assets/app.js pour les horodatages cliquables. #}
-            <audio controls preload="metadata" class="w-100" src="{{ path('recording_audio', {id: recording.id}) }}" data-player>
-            </audio>
+            <audio controls preload="metadata" class="w-100" src="{{ path('recording_audio', {id: recording.id}) }}" aria-labelledby="titre-ecoute" data-player></audio>
             <p class="small mt-1">
                 <a href="{{ path('recording_audio', {id: recording.id}) }}" download="enregistrement-{{ recording.id }}.wav">Télécharger l'audio (WAV)</a>
             </p>
@@ -145,10 +144,10 @@
             {% if recording.canBeReprocessed %}
                 <form method="post" action="{{ path('recording_reprocess', {id: recording.id}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
-                    <button type="submit" class="btn btn-outline-primary">Relancer le traitement</button>
+                    <button type="submit" class="btn btn-outline-dark">Relancer le traitement</button>
                 </form>
             {% endif %}
-            <a class="btn btn-outline-danger" href="{{ path('recording_delete', {id: recording.id}) }}">Supprimer définitivement…</a>
+            <a class="btn btn-danger" href="{{ path('recording_delete', {id: recording.id}) }}">Supprimer définitivement…</a>
         </div>
     </section>
 {% endblock %}

@@ -1,2 +1,2 @@
-# Secrets du déploiement (voir skald/.env.example)
-.env
+# Secrets du déploiement (voir .env.example). Le « / » limite la règle à ce dossier.
+/.env

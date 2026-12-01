@@ -1,0 +1,11 @@
+# Tout ce qui est reconstruit dans l'image ou propre à un poste de développement.
+.git
+.env.local
+.env.*.local
+.phpunit.cache
+node_modules
+public/build
+public/bundles
+tests
+var
+vendor

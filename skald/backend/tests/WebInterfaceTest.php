@@ -299,7 +299,7 @@ class WebInterfaceTest extends AppTestCase
 
         self::assertSelectorTextContains('[role="status"]', 'le jeton ne sera plus jamais affiché');
         self::assertSelectorTextContains('[role="status"]', 'application mobile');
-        self::assertSame('http://localhost', $crawler->filter('[role="status"] code')->eq(0)->text());
+        self::assertSame('https://skald.test', $crawler->filter('[role="status"] code')->eq(0)->text());
         $token = $crawler->filter('[role="status"] code')->eq(1)->text();
         self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $token);
 

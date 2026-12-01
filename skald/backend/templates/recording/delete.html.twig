@@ -13,6 +13,6 @@
     <form method="post" action="{{ path('recording_delete', {id: recording.id}) }}" class="d-flex flex-wrap gap-2">
         <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
         <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
-        <a class="btn btn-outline-secondary" href="{{ path('recording_show', {id: recording.id}) }}">Annuler</a>
+        <a class="btn btn-outline-dark" href="{{ path('recording_show', {id: recording.id}) }}">Annuler</a>
     </form>
 {% endblock %}
