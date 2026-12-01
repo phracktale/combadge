@@ -1,0 +1,16 @@
+# Environnement virtuel et caches Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Configuration locale (contient des clés)
+.env
+
+# Modèles téléchargés
+models/
+*.bin
+*.safetensors
+*.ckpt
+*.pt

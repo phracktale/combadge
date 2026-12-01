@@ -31,7 +31,7 @@ Le nom **combadge** est un clin d'œil au communicateur en forme d'insigne de *S
 Combadge n'est pas un produit unique mais un **écosystème de projets indépendants** qui partagent :
 
 - Une **philosophie commune** (souveraineté, simplicité, frugalité)
-- Un **socle technique commun** (XIAO ESP32-S3, ESP-IDF, Symfony, Python, Flutter)
+- Un **socle technique commun** (XIAO ESP32-S3, PlatformIO, Symfony, Python, Flutter)
 - Une **architecture commune** (device portable + app mobile + backend + pipeline IA)
 - Des **briques réutilisables** (provisioning Wi-Fi, sync BLE, machine à états, etc.)
 
@@ -43,15 +43,15 @@ Chaque projet est un **dossier de premier niveau** dans ce dépôt, avec son pro
 
 | N° | Nom | Description | Statut |
 |---|---|---|---|
-| 01 | [**skald**](skald/) | Enregistreur audio portable avec transcription, traduction et résumé via l'IA de votre choix | 🟡 Conception |
+| 01 | [**skald**](skald/) | Enregistreur audio portable avec transcription, traduction et résumé via l'IA de votre choix | 🟠 Prototype |
 | 02 | *à venir* | Emplacement réservé | ⚪ Idée |
 | 03 | *à venir* | Emplacement réservé | ⚪ Idée |
 
-**Légende statut :** 🟢 Stable · 🟡 En développement · 🟠 Prototype · ⚪ Idée
+**Légende statut :** 🟢 Stable · 🟡 En développement · 🟠 Prototype (logiciel écrit et testé, matériel à assembler) · ⚪ Idée
 
 ### Skald (Projet N°01)
 
-Nommé d'après les poètes norrois transmetteurs de mémoire orale, **Skald** est un enregistreur audio portable au format insigne, équivalent open source de Plaud Note ou Omi. Il capte, synchronise vers un backend Symfony, et délègue le traitement à un pipeline Python (Whisper + pyannote + LLM au choix) qui produit transcription, traduction, résumé, horodatage, géolocalisation et identification consentie des interlocuteurs.
+Nommé d'après les poètes norrois transmetteurs de mémoire orale, **Skald** est un enregistreur audio portable au format insigne, équivalent open source de Plaud Note ou Omi. Il s'active par **deux tapotements** sur l'insigne et s'arrête d'**un tapotement**. Il capte, envoie ses enregistrements à un backend Symfony, et délègue le traitement à un pipeline Python (Whisper + pyannote + LLM au choix) qui produit transcription horodatée, séparation des locuteurs, traduction et résumé. La géolocalisation et l'identification consentie des interlocuteurs d'un enregistrement à l'autre restent à faire.
 
 → Voir [`skald/README.md`](skald/) pour la spécification complète.
 
@@ -75,33 +75,25 @@ Toute proposition de nouveau projet doit faire l'objet d'un **RFC** (voir [`docs
 combadge/
 ├── README.md                  ← ce fichier
 ├── LICENSE                    ← MIT
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md
-├── SECURITY.md
 │
-├── shared/                    ← briques techniques réutilisables
-│   ├── firmware-lib/          ← bibliothèques C++ communes (touch, LED, BLE, OTA…)
-│   ├── backend-bundle/        ← bundle Symfony partagé
-│   ├── pipeline-core/         ← interface LLMProvider, abstraction STT, etc.
-│   └── hardware-templates/    ← empreintes KiCad, modèles 3D paramétriques
-│
-├── skald/                     ← Projet N°01
-│   ├── README.md
-│   ├── firmware/
-│   ├── mobile/
-│   ├── backend/
-│   ├── pipeline/
-│   ├── hardware/
-│   └── docs/
-│
-└── docs/                      ← documentation globale
-    ├── philosophy.md
-    ├── architecture.md
-    ├── rfc-template.md
-    └── credits.md
+└── skald/                     ← Projet N°01
+    ├── README.md
+    ├── compose.yaml           ← déploiement du serveur
+    ├── docs/                  ← protocoles d'échange
+    ├── firmware/              ← insigne (PlatformIO)
+    ├── hardware/              ← câblage et boîtier imprimable
+    ├── mobile/                ← app de réglage (Flutter)
+    ├── backend/               ← serveur et interface web (Symfony)
+    └── pipeline/              ← transcription et résumé (FastAPI)
 ```
 
-Cette structure permet d'ajouter un projet N°02 simplement en créant un nouveau dossier au même niveau que `skald/`, qui peut puiser dans `shared/` sans dupliquer le code.
+À venir, quand un second projet en aura besoin : un dossier `shared/` pour les briques
+communes (bibliothèques firmware, bundle Symfony, interface `LLMProvider`), et un dossier
+`docs/` pour la documentation globale (philosophie, architecture, modèle de RFC, modèles
+de consentement). Les fichiers `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` et `SECURITY.md`
+cités plus bas restent eux aussi à écrire.
+
+Cette structure permet d'ajouter un projet N°02 simplement en créant un nouveau dossier au même niveau que `skald/`. Le code commun sera extrait dans `shared/` à ce moment-là, pas avant : on ne factorise bien que ce qui existe en deux exemplaires.
 
 ---
 
@@ -115,11 +107,11 @@ Tous les projets de combadge convergent vers un même socle, choisi pour sa lisi
 | Firmware | C++ / PlatformIO / Arduino Core ESP32 | Productif, large communauté |
 | App mobile | Flutter | Cross-platform, BLE mature |
 | Backend | Symfony 7 / PHP 8.2 / EasyAdmin 4 | Robuste, lisible, écosystème français |
-| Pipeline IA | Python 3.12 / FastAPI / Celery | Standard de fait pour le ML appliqué |
-| Stockage | PostgreSQL 16 + pgvector | Relationnel + recherche sémantique |
+| Pipeline IA | Python 3.12+ / FastAPI | Standard de fait pour le ML appliqué. Service sans état : la file d'attente est tenue par Symfony Messenger, ce qui évite Celery et Redis |
+| Stockage | PostgreSQL 16 (pgvector à venir) | Relationnel, puis recherche sémantique |
 | LLM | Provider-agnostic (Ollama, Claude, Mistral, GPT, Gemini) | Liberté de choix |
 
-Le détail de chaque couche, les versions exactes et les justifications sont dans [`docs/architecture.md`](docs/architecture.md).
+Pour Skald, le détail de chaque couche et les justifications sont dans [`skald/README.md`](skald/README.md) et dans le README de chaque dossier.
 
 ---
 
@@ -127,22 +119,25 @@ Le détail de chaque couche, les versions exactes et les justifications sont dan
 
 Combadge avance par jalons fonctionnels plutôt que par dates fermes — c'est un projet open source mené à temps partiel.
 
-### Phase 0 : Fondations (en cours)
+### Phase 0 : Fondations
 - [x] Définir l'identité de la plateforme et la première application
 - [x] Choisir le socle technique commun
-- [ ] Initialiser le dépôt et les conventions de contribution
-- [ ] Premier firmware "hello world" sur XIAO ESP32-S3
+- [x] Initialiser le dépôt
+- [ ] Écrire les conventions de contribution
 
-### Phase 1 : Skald v0.1 (capture passive minimale)
-- [ ] Firmware : capture audio sur microSD, sync BLE
-- [ ] Backend Symfony : ingestion fichiers, métadonnées de base
-- [ ] Pipeline : transcription Whisper + résumé LLM
-- [ ] App mobile minimale : provisioning Wi-Fi et lancement de la sync
+### Phase 1 : Skald v0.1 (logiciel écrit et testé, matériel à assembler)
+- [x] Firmware : capture audio chiffrée sur microSD, double tapotement, envoi Wi-Fi reprenable
+- [x] Électronique et boîtier imprimable
+- [x] Backend Symfony : ingestion, file de traitement, interface web
+- [x] Pipeline : transcription Whisper, diarisation, traduction et résumé par le LLM de votre choix
+- [x] App mobile : réglage du Wi-Fi et lancement de l'envoi en Bluetooth
+- [ ] **Assembler un premier insigne et valider l'ensemble en conditions réelles**
 
 ### Phase 2 : Skald v0.2
-- [ ] Diarisation et identification consentie des interlocuteurs
-- [ ] Détection automatique de langue et traduction
-- [ ] Recherche full-text et sémantique dans l'archive
+- [ ] Identification consentie des interlocuteurs d'un enregistrement à l'autre
+- [ ] Recherche sémantique dans l'archive (pgvector)
+- [ ] Géolocalisation des enregistrements
+- [ ] Mise à jour du firmware sans fil (OTA)
 
 ### Phase 3 : Projet N°02
 - [ ] À définir après la stabilisation de Skald

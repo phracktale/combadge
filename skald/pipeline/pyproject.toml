@@ -1,0 +1,28 @@
+[project]
+name = "skald-pipeline"
+version = "0.1.0"
+description = "Pipeline IA de Skald : transcription, locuteurs, titre, résumé et traduction."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    # PyAV décode l'audio pour faster-whisper. faster-whisper 1.2.1 appelle av.open()
+    # avec un argument que PyAV 19 a supprimé : on reste donc sur PyAV 18.
+    "av<19",
+    "fastapi>=0.115",
+    "faster-whisper>=1.1",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+# Diarisation (qui parle quand). Lourd : installe PyTorch.
+diarization = ["pyannote.audio>=4.0"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

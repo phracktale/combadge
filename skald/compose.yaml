@@ -1,0 +1,89 @@
+# Serveur Skald : base de données, backend web, traitement des enregistrements, pipeline IA.
+#
+#   cp .env.example .env      (puis remplissez-le)
+#   docker compose up -d --build
+#   docker compose exec backend php bin/console doctrine:migrations:migrate --no-interaction
+#   docker compose exec backend php bin/console app:user:create vous@example.org --admin
+#
+# ATTENTION : ce fichier n'a pas pu être essayé là où il a été écrit (pas de Docker).
+# Voir skald/README.md.
+
+# Réglages communs au backend web et à son processus de traitement.
+x-backend-environment: &backend-environment
+  APP_ENV: prod
+  APP_SECRET: ${APP_SECRET:?Définissez APP_SECRET dans .env}
+  DEFAULT_URI: ${SKALD_URL:-http://localhost:8080}
+  DATABASE_URL: postgresql://skald:${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}@database:5432/skald?serverVersion=16&charset=utf8
+  PIPELINE_URL: http://pipeline:8000
+  PIPELINE_API_KEY: ${PIPELINE_API_KEY:?Définissez PIPELINE_API_KEY dans .env}
+  SKALD_STORAGE_DIR: /storage
+  SKALD_TRANSLATE_TO: ${SKALD_TRANSLATE_TO:-fr}
+  SKALD_TIMEZONE: ${SKALD_TIMEZONE:-Europe/Paris}
+
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skald
+      POSTGRES_USER: skald
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skald -d skald"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # L'interface web et l'API que l'insigne appelle.
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-environment
+    volumes:
+      - recordings:/storage
+    ports:
+      - "8080:80"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Le processus qui dépile la file d'attente et appelle le pipeline.
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600"]
+    environment: *backend-environment
+    volumes:
+      - recordings:/storage
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # Transcription, séparation des locuteurs, résumé, traduction.
+  pipeline:
+    build: ./pipeline
+    restart: unless-stopped
+    environment:
+      PIPELINE_API_KEY: ${PIPELINE_API_KEY:?Définissez PIPELINE_API_KEY dans .env}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      WHISPER_DEVICE: ${WHISPER_DEVICE:-auto}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+      HF_TOKEN: ${HF_TOKEN:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MAX_INPUT_CHARS: ${LLM_MAX_INPUT_CHARS:-4000}
+    volumes:
+      - models:/models
+    # Pour joindre un Ollama installé sur la machine hôte :
+    # LLM_BASE_URL=http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  database:
+  recordings:
+  models:

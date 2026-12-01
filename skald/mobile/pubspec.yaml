@@ -1,0 +1,28 @@
+name: skald
+description: "Réglage de l'insigne Skald en Bluetooth."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  # Version figée volontairement : c'est la dernière publiée sous licence BSD.
+  # À partir de la 2.0.0, le greffon passe sous une licence non libre (payante
+  # pour un usage commercial) et envoie un signal à son éditeur à chaque
+  # compilation Android, ce qui contredit le « aucune télémétrie » du projet.
+  # Voir le README avant de changer cette ligne.
+  flutter_blue_plus: 1.36.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
