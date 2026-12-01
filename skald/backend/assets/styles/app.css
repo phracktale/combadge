@@ -1,0 +1,54 @@
+/*
+ * Styles propres à Skald, en complément de Bootstrap.
+ */
+
+/* Lien d'évitement : hors écran, il apparaît dès qu'il reçoit le focus clavier. */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    padding: 0.5rem 1rem;
+    background: #fff;
+    color: #000;
+    transform: translateY(-100%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* Focus clavier toujours bien visible, y compris sur les liens. */
+:focus-visible {
+    outline: 3px solid #0a3d91;
+    outline-offset: 2px;
+}
+
+/* Le contenu principal reçoit le focus après le lien d'évitement : pas de cadre autour de toute la page. */
+main:focus {
+    outline: none;
+}
+
+/* Rubrique courante du menu : signalée par la graisse et le soulignement, pas seulement par la couleur. */
+.nav-link[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Horodatages de la transcription : chiffres de largeur fixe pour un alignement régulier. */
+.transcript a {
+    font-variant-numeric: tabular-nums;
+    margin-right: 0.25rem;
+}
+
+/* Respect du réglage « réduire les animations » du système. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

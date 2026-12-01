@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{# Page d'erreur affichée en production (404, 403, 500…). #}
+{% block title %}
+    {%- if status_code == 404 %}Page introuvable{% elseif status_code == 403 %}Action refusée{% else %}Erreur{% endif %}
+{%- endblock %}
+
+{% block body %}
+    {% if status_code == 404 %}
+        <h1>Page introuvable</h1>
+        <p>Cette page n'existe pas, ou plus. L'adresse est peut-être incomplète, ou le contenu a été supprimé.</p>
+    {% elseif status_code == 403 %}
+        <h1>Action refusée</h1>
+        <p>Vous n'avez pas accès à cette page, ou le formulaire que vous avez envoyé a expiré. Dans ce cas, revenez à la page précédente, rechargez-la et réessayez.</p>
+    {% else %}
+        <h1>Une erreur est survenue</h1>
+        <p>Le serveur n'a pas pu répondre à votre demande (erreur {{ status_code }}). Réessayez dans quelques instants.</p>
+    {% endif %}
+
+    <p><a href="{{ path('home') }}">Revenir à la liste des enregistrements</a></p>
+{% endblock %}

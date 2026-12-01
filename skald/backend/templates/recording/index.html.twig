@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% set total = recordings|length %}
+
+{% block title %}
+    {%- if search %}Recherche « {{ search }} » dans les enregistrements{% else %}Enregistrements{% endif %}
+    {%- if page > 1 %} (page {{ page }} sur {{ page_count }}){% endif %}
+{%- endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Enregistrements</h1>
+
+    <form method="get" action="{{ path('recording_index') }}" role="search" class="mb-4">
+        <label for="q" class="form-label">Rechercher dans les titres, les résumés et les transcriptions</label>
+        <div class="d-flex flex-wrap gap-2">
+            <input type="search" id="q" name="q" value="{{ search }}" class="form-control w-auto flex-grow-1">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+            {% if search %}
+                <a class="btn btn-outline-secondary" href="{{ path('recording_index') }}">Effacer la recherche</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if total == 0 %}
+        {% if search %}
+            <p>Aucun enregistrement ne contient « {{ search }} ».</p>
+        {% else %}
+            <p>Aucun enregistrement pour le moment.</p>
+            <p>Les enregistrements apparaissent ici dès que votre insigne les a envoyés. Pour le relier à ce serveur, <a href="{{ path('device_index') }}">ajoutez un appareil</a>.</p>
+        {% endif %}
+    {% else %}
+        <div class="table-responsive" role="region" aria-labelledby="titre-tableau" tabindex="0">
+            <table class="table table-striped align-middle caption-top">
+                <caption id="titre-tableau">
+                    {% if search %}
+                        {{ total }} enregistrement{{ total > 1 ? 's' }} pour « {{ search }} »,
+                    {% else %}
+                        {{ total }} enregistrement{{ total > 1 ? 's' }},
+                    {% endif %}
+                    du plus récent au plus ancien
+                    {%- if page_count > 1 %} — page {{ page }} sur {{ page_count }}{% endif %}
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Titre</th>
+                        <th scope="col">Durée</th>
+                        <th scope="col">Langue</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recording in recordings %}
+                        <tr>
+                            <td><time datetime="{{ recording.date|date('c') }}">{{ recording.date|date('d/m/Y H:i') }}</time></td>
+                            <th scope="row"><a href="{{ path('recording_show', {id: recording.id}) }}">{{ recording.displayTitle }}</a></th>
+                            <td>{{ recording.durationMs is null ? '—' : recording.durationMs|duration }}</td>
+                            <td>{{ recording.language is null ? '—' : recording.language|language_name }}</td>
+                            <td>{{ include('recording/_status.html.twig', {status: recording.status}) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_count > 1 %}
+            <nav aria-label="Pagination">
+                <ul class="pagination">
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ path('recording_index', {q: search ?: null, page: page - 1}) }}" rel="prev">Page précédente</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">Page {{ page }} sur {{ page_count }}</span>
+                    </li>
+                    {% if page < page_count %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ path('recording_index', {q: search ?: null, page: page + 1}) }}" rel="next">Page suivante</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

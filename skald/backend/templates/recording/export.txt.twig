@@ -1,0 +1,8 @@
+{{ recording.displayTitle }}
+{{ recording.date|date('d/m/Y à H:i') }}
+
+{% for segment in recording.segments %}
+[{{ segment.start|timecode }}] {% if segment.speaker %}{{ recording.speakerName(segment.speaker) }} : {% endif %}{{ segment.text }}
+{% else %}
+{{ recording.transcriptText }}
+{% endfor %}

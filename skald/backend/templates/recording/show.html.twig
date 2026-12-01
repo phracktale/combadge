@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% set title = recording.displayTitle %}
+{% set status = recording.status.value %}
+
+{% block title %}{{ title }} — Enregistrement{% endblock %}
+
+{% block body %}
+    <nav aria-label="Fil d'Ariane">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('recording_index') }}">Enregistrements</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+    </nav>
+
+    <h1>{{ title }}</h1>
+
+    <ul class="list-inline mb-4">
+        <li class="list-inline-item me-3">
+            <time datetime="{{ recording.date|date('c') }}">{{ recording.date|date('d/m/Y à H:i') }}</time>
+        </li>
+        {% if recording.durationMs is not null %}
+            <li class="list-inline-item me-3">Durée : {{ recording.durationMs|duration }}</li>
+        {% endif %}
+        {% if recording.language %}
+            <li class="list-inline-item me-3">Langue : {{ recording.language|language_name }}</li>
+        {% endif %}
+        {% if recording.device %}
+            <li class="list-inline-item me-3">Appareil : {{ recording.device.name }}</li>
+        {% endif %}
+        <li class="list-inline-item">Statut : {{ include('recording/_status.html.twig', {status: recording.status}) }}</li>
+    </ul>
+
+    {% if status == 'failed' %}
+        <div class="alert alert-danger" role="alert">
+            <strong>Le traitement a échoué.</strong> {{ recording.errorMessage }}
+            Vous pouvez le relancer en bas de cette page.
+        </div>
+    {% elseif status == 'queued' and recording.errorMessage %}
+        <div class="alert alert-warning" role="status">
+            <strong>Le dernier essai de traitement a échoué.</strong> {{ recording.errorMessage }}
+            Un nouvel essai aura lieu automatiquement.
+        </div>
+    {% elseif status in ['uploading', 'queued', 'processing'] %}
+        <div class="alert alert-info" role="status">
+            {% if status == 'uploading' %}
+                L'insigne n'a pas encore fini d'envoyer cet enregistrement.
+            {% else %}
+                La transcription et le résumé sont en préparation : cela peut prendre plusieurs minutes.
+            {% endif %}
+            <a href="{{ path('recording_show', {id: recording.id}) }}">Actualiser la page</a>
+        </div>
+    {% endif %}
+
+    {% if recording.uploaded %}
+        <section aria-labelledby="titre-ecoute" class="mb-5">
+            <h2 id="titre-ecoute">Écoute</h2>
+            {# data-player : repère utilisé par assets/app.js pour les horodatages cliquables. #}
+            <audio controls preload="metadata" class="w-100" src="{{ path('recording_audio', {id: recording.id}) }}" data-player>
+            </audio>
+            <p class="small mt-1">
+                <a href="{{ path('recording_audio', {id: recording.id}) }}" download="enregistrement-{{ recording.id }}.wav">Télécharger l'audio (WAV)</a>
+            </p>
+        </section>
+    {% endif %}
+
+    {% if recording.summary %}
+        <section aria-labelledby="titre-resume" class="mb-5">
+            <h2 id="titre-resume">Résumé</h2>
+            <p>{{ recording.summary|nl2br }}</p>
+        </section>
+    {% endif %}
+
+    {% if recording.segments or recording.transcriptText %}
+        <section aria-labelledby="titre-transcription" class="mb-5">
+            <h2 id="titre-transcription">Transcription</h2>
+
+            {% if recording.segments %}
+                <p class="small">Chaque horodatage est un lien qui place la lecture à cet instant.</p>
+
+                {# L'attribut lang signale la langue parlée aux lecteurs d'écran. #}
+                <ol class="list-unstyled transcript">
+                    {% for segment in recording.segments %}
+                        <li class="mb-2">
+                            <a href="{{ path('recording_audio', {id: recording.id}) }}#t={{ segment.start|round(0, 'floor') }}" data-seek="{{ segment.start }}">
+                                <span class="visually-hidden">Écouter à partir de</span> {{ segment.start|timecode }}
+                            </a>
+                            {% if segment.speaker %}
+                                <strong>{{ recording.speakerName(segment.speaker) }} :</strong>
+                            {% endif %}
+                            <span{% if recording.language %} lang="{{ recording.language }}"{% endif %}>{{ segment.text }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p{% if recording.language %} lang="{{ recording.language }}"{% endif %}>{{ recording.transcriptText|nl2br }}</p>
+            {% endif %}
+
+            <p><a href="{{ path('recording_export', {id: recording.id}) }}">Télécharger la transcription (fichier texte)</a></p>
+        </section>
+    {% endif %}
+
+    {% if recording.translation %}
+        <section aria-labelledby="titre-traduction" class="mb-5">
+            <h2 id="titre-traduction">
+                Traduction
+                {%- if recording.translationLanguage %} ({{ recording.translationLanguage|language_name }}){% endif %}
+            </h2>
+            <p{% if recording.translationLanguage %} lang="{{ recording.translationLanguage }}"{% endif %}>{{ recording.translation|nl2br }}</p>
+        </section>
+    {% endif %}
+
+    {% if recording.speakers %}
+        <section aria-labelledby="titre-locuteurs" class="mb-5">
+            <h2 id="titre-locuteurs">Nommer les locuteurs</h2>
+            <form method="post" action="{{ path('recording_speakers', {id: recording.id}) }}">
+                <p class="small">Le nom saisi remplace l'identifiant du locuteur dans la transcription. Laissez un champ vide pour retrouver l'identifiant.</p>
+                <div class="row g-3 mb-3">
+                    {% for speaker in recording.speakers %}
+                        <div class="col-sm-6 col-lg-4">
+                            <label for="locuteur-{{ loop.index }}" class="form-label">Nom du locuteur {{ speaker }}</label>
+                            <input type="text" id="locuteur-{{ loop.index }}" name="speakers[{{ speaker }}]" value="{{ recording.speakerNames[speaker] ?? '' }}" maxlength="100" class="form-control">
+                        </div>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
+                <button type="submit" class="btn btn-primary">Enregistrer les noms</button>
+            </form>
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="titre-gestion" class="mb-5">
+        <h2 id="titre-gestion">Gérer l'enregistrement</h2>
+
+        <form method="post" action="{{ path('recording_rename', {id: recording.id}) }}" class="mb-4">
+            <label for="title" class="form-label">Titre de l'enregistrement</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="text" id="title" name="title" value="{{ recording.title }}" maxlength="255" class="form-control w-auto flex-grow-1">
+                <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
+                <button type="submit" class="btn btn-primary">Renommer</button>
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if recording.canBeReprocessed %}
+                <form method="post" action="{{ path('recording_reprocess', {id: recording.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
+                    <button type="submit" class="btn btn-outline-primary">Relancer le traitement</button>
+                </form>
+            {% endif %}
+            <a class="btn btn-outline-danger" href="{{ path('recording_delete', {id: recording.id}) }}">Supprimer définitivement…</a>
+        </div>
+    </section>
+{% endblock %}

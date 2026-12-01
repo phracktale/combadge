@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Révoquer l'appareil « {{ device.name }} »{% endblock %}
+
+{% block body %}
+    <h1>Révoquer cet appareil ?</h1>
+
+    <p>Vous êtes sur le point de révoquer et de supprimer l'appareil <strong>« {{ device.name }} »</strong>.</p>
+    <ul>
+        <li>Son jeton cessera aussitôt de fonctionner : l'insigne ne pourra plus rien envoyer à ce serveur.</li>
+        <li>
+            {% if recording_count == 0 %}
+                Cet appareil n'a envoyé aucun enregistrement.
+            {% elseif recording_count == 1 %}
+                L'enregistrement déjà reçu de cet appareil est conservé.
+            {% else %}
+                Les {{ recording_count }} enregistrements déjà reçus de cet appareil sont conservés.
+            {% endif %}
+        </li>
+        <li>Pour le relier à nouveau, il faudra ajouter un appareil et saisir son nouveau jeton dans l'application mobile.</li>
+    </ul>
+
+    <form method="post" action="{{ path('device_delete', {id: device.id}) }}" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('device') }}">
+        <button type="submit" class="btn btn-danger">Révoquer et supprimer</button>
+        <a class="btn btn-outline-secondary" href="{{ path('device_index') }}">Annuler</a>
+    </form>
+{% endblock %}

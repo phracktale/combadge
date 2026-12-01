@@ -1,0 +1,9 @@
+{# Statut d'un enregistrement : toujours un libellé en toutes lettres, la couleur ne fait que l'accompagner. #}
+{% set classes = {
+    uploading: 'text-bg-secondary',
+    queued: 'text-bg-info',
+    processing: 'text-bg-warning',
+    done: 'text-bg-success',
+    failed: 'text-bg-danger',
+} %}
+<span class="badge {{ classes[status.value] }}">{{ status.label }}</span>

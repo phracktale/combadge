@@ -1,0 +1,3 @@
+# Application privée : aucun robot ne doit explorer ce site.
+User-agent: *
+Disallow: /

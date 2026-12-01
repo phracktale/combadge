@@ -1,0 +1,21 @@
+framework:
+    messenger:
+        transports:
+            # File d'attente en base de données (table messenger_messages) : pas de Redis à installer.
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                # Un traitement en échec est retenté après 1, 5 puis 25 minutes ;
+                # ensuite l'enregistrement passe « en échec » (voir RecordingFailureListener).
+                retry_strategy:
+                    max_retries: 3
+                    delay: 60000
+                    multiplier: 5
+
+        routing:
+            App\Message\ProcessRecording: async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                async: 'in-memory://'

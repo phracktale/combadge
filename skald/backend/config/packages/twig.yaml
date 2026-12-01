@@ -1,0 +1,9 @@
+twig:
+    file_name_pattern: '*.twig'
+    # Les dates sont affichées dans ce fuseau horaire.
+    date:
+        timezone: '%env(SKALD_TIMEZONE)%'
+
+when@test:
+    twig:
+        strict_variables: true

@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% set title = recording.displayTitle %}
+
+{% block title %}Supprimer l'enregistrement « {{ title }} »{% endblock %}
+
+{% block body %}
+    <h1>Supprimer définitivement cet enregistrement ?</h1>
+
+    <p>Vous êtes sur le point de supprimer l'enregistrement <strong>« {{ title }} »</strong> du {{ recording.date|date('d/m/Y à H:i') }}.</p>
+    <p>Le fichier audio, la transcription, le résumé et la traduction seront effacés du serveur. <strong>Cette action est irréversible.</strong></p>
+
+    <form method="post" action="{{ path('recording_delete', {id: recording.id}) }}" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="_token" value="{{ csrf_token('recording') }}">
+        <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+        <a class="btn btn-outline-secondary" href="{{ path('recording_show', {id: recording.id}) }}">Annuler</a>
+    </form>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {# Application privée : aucune page ne doit être indexée (voir aussi public/robots.txt). #}
+        <meta name="robots" content="noindex, nofollow">
+        <title>{% block title %}{% endblock %} — Skald</title>
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        {{ encore_entry_link_tags('app') }}
+        {{ encore_entry_script_tags('app') }}
+    </head>
+    <body>
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+        <header class="border-bottom bg-body-tertiary mb-4">
+            <div class="container d-flex flex-wrap align-items-center gap-3 py-2">
+                <a class="navbar-brand fw-bold fs-4" href="{{ path('home') }}">Skald</a>
+
+                {% if app.user %}
+                    {% set route = app.request.attributes.get('_route') %}
+                    <nav class="me-auto" aria-label="Navigation principale">
+                        <ul class="nav">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('recording_index') }}"{% if route starts with 'recording_' %} aria-current="{{ route == 'recording_index' ? 'page' : 'true' }}"{% endif %}>Enregistrements</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('device_index') }}"{% if route starts with 'device_' %} aria-current="{{ route == 'device_index' ? 'page' : 'true' }}"{% endif %}>Appareils</a>
+                            </li>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ path('admin') }}">Administration</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+
+                    <form method="post" action="{{ path('logout') }}" class="d-flex flex-wrap align-items-center gap-2">
+                        <span>{{ app.user.userIdentifier }}</span>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Déconnexion</button>
+                    </form>
+                {% endif %}
+            </div>
+        </header>
+
+        <main id="contenu" class="container" tabindex="-1">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success" role="status">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger" role="alert"><strong>Erreur :</strong> {{ message }}</div>
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="container border-top mt-5 py-3">
+            <p class="mb-0 small">Skald — enregistreur audio libre de la plateforme Combadge. Vos données restent sur votre serveur.</p>
+        </footer>
+    </body>
+</html>

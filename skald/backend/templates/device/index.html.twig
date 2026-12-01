@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Appareils{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Appareils</h1>
+
+    {% if new_token %}
+        <div class="alert alert-success" role="status">
+            <h2 class="h5">L'appareil « {{ new_token.device }} » a été ajouté</h2>
+            <p><strong>Notez ces deux informations maintenant : le jeton ne sera plus jamais affiché.</strong></p>
+            <dl>
+                <dt>Adresse du serveur</dt>
+                <dd><code class="fs-6">{{ app.request.schemeAndHttpHost }}</code></dd>
+                <dt>Jeton de l'appareil</dt>
+                <dd><code class="fs-6">{{ new_token.token }}</code></dd>
+            </dl>
+            <p class="mb-0">Saisissez-les dans l'application mobile Skald, sur l'écran de réglage de l'insigne, avec les identifiants de votre réseau Wi-Fi.</p>
+        </div>
+    {% endif %}
+
+    {% if devices %}
+        <div class="table-responsive" role="region" aria-labelledby="titre-tableau" tabindex="0">
+            <table class="table table-striped align-middle caption-top">
+                <caption id="titre-tableau">Vos appareils et leur dernier état connu</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Dernier contact</th>
+                        <th scope="col">Batterie</th>
+                        <th scope="col">Firmware</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for device in devices %}
+                        <tr>
+                            <th scope="row">{{ device.name }}</th>
+                            <td>
+                                {% if device.lastSeenAt %}
+                                    <time datetime="{{ device.lastSeenAt|date('c') }}">{{ device.lastSeenAt|date('d/m/Y H:i') }}</time>
+                                {% else %}
+                                    Jamais
+                                {% endif %}
+                            </td>
+                            <td>{{ device.batteryPercent is null ? '—' : device.batteryPercent ~ ' %' }}</td>
+                            <td>{{ device.firmwareVersion ?? '—' }}</td>
+                            <td>
+                                <a class="btn btn-outline-danger btn-sm" href="{{ path('device_delete', {id: device.id}) }}">
+                                    Révoquer<span class="visually-hidden"> l'appareil « {{ device.name }} »</span>…
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Aucun appareil pour le moment. Ajoutez votre insigne ci-dessous pour qu'il puisse envoyer ses enregistrements.</p>
+    {% endif %}
+
+    <section aria-labelledby="titre-ajout" class="mt-5">
+        <h2 id="titre-ajout">Ajouter un appareil</h2>
+        <p>Un jeton sera créé pour cet appareil. Il ne s'affichera qu'une seule fois : gardez l'application mobile Skald à portée de main pour l'y saisir.</p>
+
+        <form method="post" action="{{ path('device_create') }}">
+            <div class="mb-3">
+                <label for="name" class="form-label">Nom de l'appareil (obligatoire)</label>
+                <input type="text" id="name" name="name" value="{{ name }}" maxlength="100" required
+                       class="form-control{{ name_error ? ' is-invalid' }}"
+                       aria-describedby="name-aide{{ name_error ? ' name-erreur' }}"{% if name_error %} aria-invalid="true"{% endif %}>
+                {% if name_error %}
+                    <p id="name-erreur" class="invalid-feedback"><strong>Erreur :</strong> {{ name_error }}</p>
+                {% endif %}
+                <p id="name-aide" class="form-text">Par exemple : « Insigne de Thierry ».</p>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('device') }}">
+            <button type="submit" class="btn btn-primary">Ajouter l'appareil</button>
+        </form>
+    </section>
+{% endblock %}
