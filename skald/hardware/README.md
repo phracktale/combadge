@@ -22,18 +22,19 @@ soudures fil à fil.
 | BT1 | Batterie LiPo 3,7 V **102535**, 850 mAh | 1 | 10 × 25 × 35 mm, **avec circuit de protection** |
 | — | Cordon femelle JST PH 2,0 mm 2 broches | 1 | facultatif : garde la batterie débranchable (voir [La batterie](#la-batterie)) |
 | SW1 | Interrupteur à glissière SS12D00 | 1 | corps 8,6 × 3,7 × 3,7 mm |
-| D2 | LED rouge 3 mm | 1 | témoin d'enregistrement |
-| D3 | LED verte 3 mm « classique » (≈ 2 V) | 1 | témoin d'état. Évitez les LED « vert pur » ou bleues (≈ 3 V), trop faibles sous 3,3 V |
+| D2 | LED rouge 3 mm | 1 | témoin d'enregistrement : elle éclaire le cœur |
+| D3 | LED verte 3 mm « classique » (≈ 2 V) | 1 | témoin d'état, dans le cœur elle aussi. Évitez les LED « vert pur » ou bleues (≈ 3 V), trop faibles sous 3,3 V |
 | R3, R4 | Résistance 220 Ω | 2 | LED |
 | R1, R2 | Résistance 220 kΩ | 2 | mesure de la batterie |
 | C1 | Condensateur céramique 100 nF | 1 | facultatif, stabilise la mesure |
-| — | Ruban de cuivre adhésif | 1 | un disque de 16 mm : la pastille tactile |
+| — | Ruban de cuivre adhésif | 1 | un anneau de 19,5 mm (trou de 12,5 mm) avec une languette : l'électrode tactile |
+| — | Un peu de filament **blanc ou translucide** | | pour le cœur lumineux (moins d'un gramme) |
 | M1 | Vibreur « pièce » 3 V, 10 × 2,7 mm | 1 | facultatif mais recommandé |
 | Q1 | Transistor NPN 2N2222 (ou BC337) | 1 | pour le vibreur |
 | R5 | Résistance 1 kΩ | 1 | pour le vibreur |
 | D1 | Diode 1N4148 | 1 | pour le vibreur |
 | — | Aimants néodyme 10 × 2 mm | 6 | 3 dans le couvercle, 3 dans la contre-plaque |
-| — | Vis autotaraudeuses M2 × 8 mm, tête cylindrique | 3 | fermeture du boîtier |
+| — | Vis autotaraudeuses M2 × 8 mm, tête cylindrique | 4 | fermeture du boîtier |
 | — | Fil souple fin (AWG 28–30), gaine thermorétractable, ruban Kapton, mousse adhésive double face 1 mm | | |
 
 Sans vibreur, supprimez M1, Q1, R5 et D1 : le firmware fonctionne tel quel.
@@ -78,7 +79,7 @@ Le même câblage, en texte :
 | Batterie − (noir) | pastille **BAT−** du XIAO | fil direct |
 | Pastille BAT+ | **D0** | R1 220 kΩ |
 | **D0** | GND | R2 220 kΩ (et C1 100 nF en parallèle) |
-| **D1** | pastille tactile en cuivre | un fil court, à l'écart des autres |
+| **D1** | électrode tactile (anneau de cuivre du cœur) | un fil court, à l'écart des autres |
 | **D2** | micro : WS (ou LRCL) | fil direct |
 | **D6** | micro : SCK (ou BCLK) | fil direct |
 | **D7** | micro : SD (ou DOUT) | fil direct |
@@ -96,8 +97,8 @@ Le même câblage, en texte :
 - Les pastilles **BAT+** et **BAT−** sont **sous** la carte principale du XIAO.
 - **D8, D9, D10** sont utilisées par le lecteur de carte microSD : n'y soudez rien.
 - Avec le micro externe, **toutes les broches du XIAO sont prises**.
-- Gardez les trois fils du micro (D2, D6, D7) courts et groupés, loin du fil de la
-  pastille tactile : l'horloge du micro bat à 1 MHz et pourrait perturber le capteur.
+- Gardez les trois fils du micro (D2, D6, D7) courts et groupés, loin du fil de
+  l'électrode tactile : l'horloge du micro bat à 1 MHz et pourrait perturber le capteur.
 - La batterie ne se recharge que si l'interrupteur est sur **marche** : c'est lui qui la
   relie au chargeur du XIAO.
 - Sans le pont R1/R2, passez `SKALD_BATTERY_SENSE` à `0` dans le firmware.
@@ -108,8 +109,8 @@ Le même câblage, en texte :
   que 3,3 V. Le pont divise par deux et ne consomme que 10 µA.
 - **Transistor pour le vibreur** : il demande 60 à 90 mA, une broche de l'ESP32 n'en
   fournit que 40 au grand maximum. La diode absorbe la surtension à la coupure du moteur.
-- **Pastille tactile sans composant** : l'ESP32-S3 mesure directement la capacité d'une
-  broche. Un doigt qui approche, même à travers 1,2 mm de plastique, la fait varier.
+- **Électrode tactile sans composant** : l'ESP32-S3 mesure directement la capacité d'une
+  broche. Un doigt qui approche, même à travers le plastique, la fait varier.
 - **Broche L/R du micro à la masse** : un bus I2S transporte deux voies. À la masse, le
   micro parle sur la voie gauche, celle que le firmware écoute.
 
@@ -120,7 +121,7 @@ Deux façons de faire :
 
 | Solution | Pour | Contre |
 |---|---|---|
-| **Souder un cordon femelle PH 2,0 au montage** *(conseillé)* | la batterie reste débranchable : plus sûr pendant les soudures, remplaçable | un cordon à acheter ; la travée de droite du boîtier est prévue pour le loger |
+| **Souder un cordon femelle PH 2,0 au montage** *(conseillé)* | la batterie reste débranchable : plus sûr pendant les soudures, remplaçable | un cordon à acheter ; le connecteur se loge dans la pointe du boîtier |
 | Couper le connecteur et souder les fils | rien à acheter | définitif ; on coupe **un fil à la fois**, jamais les deux ensemble (court-circuit) |
 
 Dans les deux cas, **vérifiez la polarité au multimètre** : le sens des connecteurs PH
@@ -136,36 +137,74 @@ comptez une nuit pour une charge complète de 850 mAh.
 Modèle paramétrique : [`enclosure/skald_badge.scad`](enclosure/skald_badge.scad)
 (OpenSCAD). Fichiers prêts à imprimer dans [`enclosure/stl/`](enclosure/stl/).
 
-Dimensions de l'insigne fermé : **68,3 × 49,5 × 14,6 mm** (format « écusson »).
+Dimensions de l'insigne fermé : **57,1 × 85,7 × 14,6 mm**.
 
-| Pièce | Fichier | Sens d'impression |
-|---|---|---|
-| Coque avant | `skald_tray.stl` | face visible sur le plateau |
-| Couvercle arrière | `skald_lid.stl` | face extérieure sur le plateau (déjà retourné) |
-| Contre-plaque aimantée | `skald_plate.stl` | à plat, logements des aimants vers le haut |
+![Face avant de l'insigne : silhouette en pointe, cœur à turbine cerclé d'un anneau, ondes gravées, ouïes du micro](enclosure/images/tray_face.png)
+
+La forme est originale : une silhouette de voile, inspirée des insignes de
+science-fiction sans en copier aucun. Sur la face avant :
+
+- le **cœur lumineux**, une fenêtre ronde derrière une turbine à cinq pales. Il s'allume
+  en **rouge pendant tout l'enregistrement**, en vert pour les autres signaux, et reste
+  éteint au repos. **C'est lui que l'on tapote** ;
+- un **anneau gravé** autour du cœur, qui marque la zone tactile et se sent sous le doigt ;
+- des **ondes gravées** qui rayonnent depuis le cœur ;
+- les **ouïes du micro**, cinq fentes en forme d'onde sonore.
+
+| Pièce | Fichier | Matière | Sens d'impression |
+|---|---|---|---|
+| Coque avant | `skald_tray.stl` | couleur au choix | face visible sur le plateau |
+| Couvercle arrière | `skald_lid.stl` | couleur au choix | face extérieure sur le plateau (déjà retourné) |
+| Contre-plaque aimantée | `skald_plate.stl` | couleur au choix | à plat, logements des aimants vers le haut |
+| **Cœur lumineux** | `skald_core.stl` | **blanc ou translucide** | collerette sur le plateau |
 
 ![Vue éclatée : coque, composants, couvercle, contre-plaque](enclosure/images/eclate.png)
 
-| Intérieur de la coque | Face avant | Couvercle |
+| Intérieur de la coque | Couvercle | Cœur lumineux |
 |---|---|---|
-| ![Intérieur de la coque : en haut le logement du micro, la zone tactile, les LED, le vibreur et l'interrupteur ; en bas le XIAO à gauche et la batterie à droite](enclosure/images/tray_interieur.png) | ![Face avant : ouïes du micro, anneau gravé de la zone tactile, deux LED](enclosure/images/tray_face.png) | ![Couvercle : lèvre de centrage, trois logements d'aimants, trois trous de vis](enclosure/images/couvercle.png) |
+| ![Intérieur de la coque : en haut le micro et la fenêtre du cœur, au milieu l'interrupteur et le vibreur, en bas le XIAO et la batterie](enclosure/images/tray_interieur.png) | ![Couvercle : lèvre de centrage, trois logements d'aimants, quatre trous de vis](enclosure/images/couvercle.png) | ![Cœur lumineux : une collerette plate surmontée d'un fourreau pour les deux LED](enclosure/images/coeur.png) |
 
 L'intérieur, vu de derrière, couvercle ôté :
 
 ```
-┌───────────────────────────────────────────────────┐
-│ micro I2S    ( zone tactile )   LED   interrupteur │  bande du haut
-│                                 LED   vibreur      │
-├──────────┬────────────────────────────────┬────────┤
-│   XIAO   │           batterie             │ fils   │
-│  (USB ↓) │                                │        │
-└──────────┴────────────────────────────────┴────────┘
+            /\
+           /  \            la pointe : vis, connecteur de la batterie
+          /    \
+┌────────┘      \
+│ micro   ( cœur )│        le haut : micro, cœur lumineux tactile
+├───────┬─┬───────┤
+│inter. │ │       │
+│vibreur│ │batte- │
+├───────┤ │ rie   │        le bas : XIAO, couloir des fils, batterie debout
+│ XIAO  │ │       │
+│(USB ↓)│ │       │
+└───────┴─┴───────┘
 ```
 
-La face avant porte, sur sa partie haute : les **ouïes du micro** (cinq fentes en forme
-d'onde sonore), un **anneau gravé** qui marque la zone à tapoter, et les **deux LED**
-(rouge en haut, verte en bas). L'anneau se sent sous le doigt : on trouve la zone sans
-regarder. Le micro est en haut, au plus près de la bouche.
+Vu de face, tout est inversé : le cœur est à gauche, les ouïes du micro à droite.
+
+### Comment fonctionne le cœur
+
+```
+   extérieur
+  ═══════╗  turbine  ╔═══════   face avant (1,2 mm)
+  cuivre ║           ║ cuivre   anneau de cuivre, encastré dans la face
+  ───────────────────────────   collerette blanche du cœur : le diffuseur
+         │ LED   LED │          fourreau : il tient les deux LED
+         └───────────┘
+   intérieur
+```
+
+- **La lumière** : les deux LED (rouge et verte) sont enfilées côte à côte dans le
+  fourreau. La collerette blanche, épaisse de 0,8 mm, diffuse leur lumière ; on la voit
+  à travers la turbine.
+- **Le toucher** : l'anneau de cuivre entoure la fenêtre, sous une épaisseur de plastique
+  réduite à 0,8 mm. Un doigt posé sur le cœur déborde sur l'anneau et le déclenche.
+
+Le doigt ne recouvre que le bord intérieur de l'anneau : le signal sera plus faible
+qu'avec une pastille pleine. C'est le point le moins sûr de ce boîtier. Le firmware a un
+mode diagnostic pour régler le seuil (voir son README) ; si la détection reste
+capricieuse, tapotez à cheval sur le bord du cœur, ou baissez `kTouchPressRatio`.
 
 Le micro repose sur un petit cadre qui ferme une chambre au-dessus des ouïes. Son trou
 d'écoute (sous la carte) doit tomber à l'intérieur de ce cadre de 10,5 × 9,5 mm : c'est
@@ -176,6 +215,10 @@ sous la carte et faites glisser le module avant de le coller.
 
 - PLA ou PETG, buse de 0,4 mm, couches de 0,2 mm, 3 périmètres, remplissage 20 %.
 - **Aucun support.**
+- Le **cœur** s'imprime en blanc, en « naturel » ou en translucide. Un filament opaque
+  et sombre ne laisserait rien passer.
+- Les gravures de la face (0,4 mm de profondeur, 0,6 mm de large) demandent une première
+  couche soignée ; un plateau lisse les rend très nettes.
 - Si le couvercle force, augmentez `fit` (0,2 mm par défaut) et régénérez.
 
 ### Adapter le modèle
@@ -190,14 +233,15 @@ sur vos pièces :
 | `battery_l/w/t` | 37,0 / 25,5 / 10,2 | votre batterie, circuit de protection compris. **L'épaisseur fixe celle de l'insigne** |
 | `mic_l/w` | 16,7 / 14,0 | le plus grand encombrement de vos modules micro |
 
-Une batterie plus fine donne un insigne plus fin sans autre changement : avec une
-402535 (4 mm), l'épaisseur est fixée par le XIAO et tombe à 14,3 mm.
+Côté style, trois réglages changent l'allure sans toucher au reste : `bulge` (le bombé
+des arêtes du haut), `tip` (la position de la pointe) et `wave_step` (l'écart entre les
+ondes gravées).
 
 ```bash
 cd skald/hardware/enclosure
-openscad -D 'part="tray"'  -o stl/skald_tray.stl  skald_badge.scad
-openscad -D 'part="lid"'   -o stl/skald_lid.stl   skald_badge.scad
-openscad -D 'part="plate"' -o stl/skald_plate.stl skald_badge.scad
+for piece in tray lid plate core; do
+  openscad -D "part=\"$piece\"" -o stl/skald_$piece.stl skald_badge.scad
+done
 # Contrôle : le résultat doit être vide (aucun composant dans la matière).
 openscad -D 'part="fitcheck"' -o /tmp/fit.stl skald_badge.scad
 ```
@@ -210,38 +254,45 @@ Un boîtier fermé se débogue mal.
 
 1. **Préparer le XIAO.** Retirez la caméra si elle est montée. Branchez l'antenne.
    Insérez la carte microSD.
-2. **Coller la pastille tactile.** Découpez un disque de cuivre de 16 mm, collez-le dans
-   le grand repère circulaire au fond de la coque. Soudez-y un fil de 6 cm. Recouvrez-le
-   de Kapton.
-3. **Poser le micro.** Soudez six fils de 6 cm sur le module, côté composants. Posez-le
+2. **Préparer l'électrode.** Dans le ruban de cuivre, découpez un anneau de 19,5 mm de
+   diamètre, percé d'un trou de 12,5 mm, en lui laissant une languette de 4 × 5 mm.
+   Soudez un fil de 6 cm sur la languette.
+3. **Coller l'électrode** au fond du logement rond de la coque, autour de la fenêtre,
+   languette dans son encoche. Le cuivre ne doit pas déborder dans la fenêtre.
+4. **Poser le cœur.** Collez la collerette du cœur blanc par-dessus l'anneau, fourreau
+   vers l'intérieur : quelques points de colle sur le pourtour.
+5. **Poser les LED.** Soudez une résistance de 220 Ω sur l'anode de chaque LED, sous
+   gaine, et reliez les deux cathodes. Enfilez les deux LED côte à côte dans le fourreau,
+   sans les enfoncer jusqu'au fond : 2 à 3 mm de recul donnent une lumière plus uniforme.
+   Une goutte de colle les tient.
+6. **Poser le micro.** Soudez six fils de 6 cm sur le module, côté composants. Posez-le
    dans son logement, trou d'écoute vers la face avant, au-dessus des ouïes. Une goutte
    de colle sur deux coins, **jamais sur le trou**.
-4. **Poser les LED.** Enfoncez chaque LED dans son fourreau jusqu'à la collerette : elle
-   affleure la face avant. Rouge en haut, verte en bas. Soudez une résistance de 220 Ω
-   sur chaque anode, sous gaine. Reliez les deux cathodes.
-5. **Poser l'interrupteur** dans son logement, levier dans la fente. Une goutte de colle.
-6. **Coller le vibreur** dans le petit repère circulaire. Câblez Q1, R5 et D1 « en l'air »,
+7. **Poser l'interrupteur** dans son logement de la paroi gauche, levier dans la fente.
+   Une goutte de colle.
+8. **Coller le vibreur** dans le repère circulaire. Câblez Q1, R5 et D1 « en l'air »,
    sous gaine.
-7. **Souder le pont de mesure** R1/R2 (et C1) au plus près du XIAO.
-8. **Souder les fils sur le XIAO** : D0 à D7, 3V3, GND, puis BAT+ et BAT− dessous
-   (ou le cordon PH 2,0, à travers l'interrupteur).
-9. **Placer le XIAO**, carte Sense vers la face avant, prise USB dans sa fenêtre. Il
-   repose sur deux marches et bute contre deux ergots.
-10. **Raccorder la batterie en dernier**, interrupteur sur arrêt, **polarité vérifiée au
+9. **Souder le pont de mesure** R1/R2 (et C1) au plus près du XIAO.
+10. **Souder les fils sur le XIAO** : D0 à D7, 3V3, GND, puis BAT+ et BAT− dessous
+    (ou le cordon PH 2,0, à travers l'interrupteur). Les fils montent vers le haut de
+    l'insigne par le couloir, entre le XIAO et la batterie.
+11. **Placer le XIAO**, carte Sense vers la face avant, prise USB dans sa fenêtre. Il
+    repose sur deux marches et bute contre deux ergots.
+12. **Raccorder la batterie en dernier**, interrupteur sur arrêt, **polarité vérifiée au
     multimètre**.
-11. **Poser la batterie** à plat dans son logement, fils vers la travée de droite. Le
-    connecteur et le surplus de fil se rangent dans cette travée.
-12. **Préparer le couvercle.** Collez trois aimants dans leurs logements, puis recouvrez-les
+13. **Poser la batterie** debout dans son logement, fils vers le haut. Le connecteur et
+    le surplus de fil se rangent dans la pointe.
+14. **Préparer le couvercle.** Collez trois aimants dans leurs logements, puis recouvrez-les
     de Kapton : un aimant nu toucherait les soudures du XIAO. Collez un carré de mousse en
     face du XIAO et un autre en face de la batterie : ils calent l'ensemble.
-13. **Coller les trois autres aimants dans la contre-plaque, dans le sens qui attire le
+15. **Coller les trois autres aimants dans la contre-plaque, dans le sens qui attire le
     couvercle.** Vérifiez avant de coller.
-14. **Fermer** avec les trois vis M2, sans forcer : elles taillent leur filet dans le plastique.
+16. **Fermer** avec les quatre vis M2, sans forcer : elles taillent leur filet dans le plastique.
 
 ## Porter l'insigne
 
 La contre-plaque se glisse sous le vêtement ; les aimants tiennent l'insigne à travers le
-tissu. Prise USB vers le bas, interrupteur et micro vers le haut. L'insigne pèse une
+tissu. Prise USB vers le bas, pointe vers le haut. L'insigne pèse une
 cinquantaine de grammes (estimation) : sur un tissu fin ou glissant, il peut pivoter.
 
 ## Autonomie (estimations, à mesurer)
@@ -262,13 +313,14 @@ reste alimentée au repos, est le poste le plus incertain.
   pas fait ses preuves. Une batterie qui gonfle se remplace.
 - **Aimants** : tenez l'insigne à distance d'un stimulateur cardiaque ou d'un défibrillateur
   implanté. Dans ce cas, remplacez la contre-plaque par une épingle collée au couvercle.
-- **Consentement** : la LED rouge doit rester visible. Ne la masquez pas, ne la peignez pas.
+- **Consentement** : le cœur rouge doit rester visible. Ne le masquez pas, ne le peignez pas.
   Voir la section « Éthique et conformité » du README de la plateforme.
 
 ## Limites connues
 
 - Pas de circuit imprimé dédié ni de fichiers KiCad : le câblage est fil à fil.
-- Le boîtier n'est pas étanche (ouïes du micro, fente de l'interrupteur).
+- Le boîtier n'est pas étanche (ouïes du micro, fenêtre du cœur, fente de l'interrupteur).
+- La sensibilité de l'électrode en anneau n'a pas été mesurée (voir « Comment fonctionne le cœur »).
 - Il n'y a pas d'ouïes en face du micro d'origine de la carte Sense : ce boîtier est
   prévu pour un micro externe.
 - Les cotes exactes des modules micro varient d'un fabricant à l'autre : mesurez les vôtres.

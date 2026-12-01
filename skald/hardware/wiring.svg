@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14">
   <title id="t">Schéma de câblage de l'insigne Skald</title>
-  <desc id="d">Le XIAO ESP32-S3 Sense est au centre. D0 mesure la batterie par un pont de deux résistances de 220 kΩ entre BAT+ et GND. D1 va à la pastille tactile. D3 commande la LED rouge et D4 la LED verte, chacune à travers 220 Ω. D5 commande le vibreur par un transistor NPN et une résistance de 1 kΩ. Le micro I2S externe est relié à D2 (WS), D6 (SCK) et D7 (SD), alimenté en 3V3, sa broche L/R ou SEL à la masse. La batterie rejoint les pastilles BAT+ et BAT− ; l'interrupteur est en série sur le fil positif. Le tableau du fichier README donne les mêmes liaisons sous forme de texte.</desc>
+  <desc id="d">Le XIAO ESP32-S3 Sense est au centre. D0 mesure la batterie par un pont de deux résistances de 220 kΩ entre BAT+ et GND. D1 va à l'électrode tactile, un anneau de cuivre autour du cœur lumineux. D3 commande la LED rouge et D4 la LED verte, chacune à travers 220 Ω. D5 commande le vibreur par un transistor NPN et une résistance de 1 kΩ. Le micro I2S externe est relié à D2 (WS), D6 (SCK) et D7 (SD), alimenté en 3V3, sa broche L/R ou SEL à la masse. La batterie rejoint les pastilles BAT+ et BAT− ; l'interrupteur est en série sur le fil positif. Le tableau du fichier README donne les mêmes liaisons sous forme de texte.</desc>
 
   <style>
     .bg { fill: #ffffff; }
@@ -72,8 +72,8 @@
   <!-- D1 : pastille tactile -->
   <path class="wire" d="M400,218 H278"/>
   <circle class="copper" cx="250" cy="218" r="28"/>
-  <text class="note" x="212" y="214" text-anchor="end">Pastille tactile</text>
-  <text class="note" x="212" y="232" text-anchor="end">cuivre Ø 16 mm</text>
+  <text class="note" x="212" y="214" text-anchor="end">Électrode tactile</text>
+  <text class="note" x="212" y="232" text-anchor="end">anneau de cuivre</text>
 
   <!-- D2 et D6 : vers le micro I2S -->
   <path class="wire" d="M400,256 H384"/>

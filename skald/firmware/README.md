@@ -42,6 +42,9 @@ Détails utiles :
 | LED verte : double éclat chaque seconde | mode réglage (Bluetooth actif) |
 | LED verte : un éclat toutes les 2 s | pause « off the record » |
 
+Dans le boîtier en pointe, les deux LED sont logées dans le **cœur lumineux** : c'est
+lui qui s'allume en rouge pendant l'enregistrement et en vert pour les autres signaux.
+
 Chaque information importante passe par **deux canaux** (lumière et vibration) : on n'a
 pas besoin de regarder son insigne pour savoir qu'il enregistre.
 
@@ -66,8 +69,8 @@ Faites ces essais **sur la table, avant de fermer le boîtier**.
 
 1. **Régler le capteur tactile.** Dans `include/config.h`, passez
    `SKALD_TOUCH_DIAGNOSTIC` à `1`, téléversez, ouvrez le moniteur série. L'insigne
-   affiche la mesure brute, la valeur au repos et leur rapport. Posez le doigt sur la
-   face avant, au-dessus de la pastille : notez le rapport obtenu (par exemple `1.12`).
+   affiche la mesure brute, la valeur au repos et leur rapport. Posez le doigt sur le
+   cœur de l'insigne : notez le rapport obtenu (par exemple `1.12`).
    Réglez `kTouchPressRatio` à mi-chemin entre 1 et cette valeur (ici `1.06`), et
    `kTouchReleaseRatio` à la moitié de l'écart (ici `1.03`). Repassez le diagnostic à `0`.
 2. **Garder la liaison série.** Tant que vous mettez au point, laissez
@@ -171,7 +174,7 @@ pu être essayés ici :
 | **Veille légère** : le capteur tactile doit continuer à mesurer pendant la veille | tapotements manqués au repos | `SKALD_IDLE_SLEEP 0` (au prix de l'autonomie) |
 | Voie du micro (`I2S_CHANNEL_FMT_ONLY_LEFT`) | fichier muet | essayer `ONLY_RIGHT` dans `recorder.cpp` (voir [Le micro](#le-micro)) |
 | Micro SPH0645 avec l'I2S de l'ESP32-S3 | son déformé ou très faible | utiliser l'INMP441 |
-| Horloge du micro (1 MHz) près du fil de la pastille tactile | tapotements parasites pendant l'enregistrement | éloigner les fils, relever `kTouchPressRatio` |
+| Horloge du micro (1 MHz) près du fil de l'électrode tactile | tapotements parasites pendant l'enregistrement | éloigner les fils, relever `kTouchPressRatio` |
 | Appairage Bluetooth chiffré avec iOS et Android | réglage par l'app impossible | fichier `skald.json` sur la carte |
 | Consommation réelle, autonomie | estimations seulement (voir `../hardware/`) | mesure au multimètre |
 
