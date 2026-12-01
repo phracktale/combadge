@@ -468,12 +468,21 @@ module bail() {
 
 plate_t = plate_magnet_t + 1.2;
 
+// La contre-plaque s'imprime logements vers le haut, puis se porte RETOURNÉE,
+// aimants face au couvercle. L'insigne n'étant pas symétrique, elle est donc
+// dessinée en miroir : une fois retournée, son contour et ses aimants
+// tombent en face de ceux du couvercle.
 module plate() {
-    difference() {
+    mirror([1, 0, 0]) difference() {
         chamfered_slab(wall - 3, plate_t, chamfer);
         for (p = magnet_pos)
             translate([p[0], p[1], plate_t - plate_magnet_t - 0.1]) cylinder(d = magnet_d + 0.3, h = plate_magnet_t + 1);
     }
+}
+
+// La contre-plaque telle qu'elle est portée : retournée, derrière le tissu.
+module plate_worn() {
+    translate([0, 0, z_top + lid_t + 1.5 + plate_t]) rotate([0, 180, 0]) plate();
 }
 
 // ---------------------------------------------------------------------------
@@ -536,5 +545,5 @@ if (part == "tray") {
     color("Orange", 0.9) components();
     color("LightSteelBlue") translate([0, 0, 16]) lid();
     color("Gold") translate([boss_pos[2][0], boss_pos[2][1], z_top + lid_t - bail_recess + 22]) bail();
-    color("SlateGray") translate([0, 0, 34]) plate();
+    color("SlateGray") translate([0, 0, 34]) plate_worn();
 }

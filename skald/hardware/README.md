@@ -311,6 +311,8 @@ quand elle est montée, et sert d'assurance si l'insigne se décroche).
 Les trois aimants du couvercle se collent dans leurs logements, à l'intérieur. Recouvrez-les
 de Kapton : un aimant nu toucherait les soudures du XIAO. Les trois autres se collent dans
 la contre-plaque, **dans le sens qui attire le couvercle** : vérifiez avant de coller.
+La contre-plaque s'imprime logements vers le haut et **se porte retournée**, aimants face
+au couvercle ; elle est dessinée en miroir pour que tout tombe en face une fois retournée.
 
 L'épaisseur du couvercle limite ses aimants à 2 mm. Ceux de la contre-plaque, eux, sont
 deux fois plus épais (4 mm, ou deux aimants de 2 mm empilés) : c'est ce qui donne la
